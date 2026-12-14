@@ -4,9 +4,10 @@ import {
   findRoutesBetween,
   getEnrichedRoutes,
   getMunicipalityById,
+  isReverseMatch,
   municipalities,
 } from '../services/databaseService';
-import { VerificationLabel } from '../components/VerificationLabel';
+import { VerificationBadges } from '../components/VerificationBadges';
 
 interface RoutesPageProps {
   onOpenChatbotWithQuestion: (question: string) => void;
@@ -146,9 +147,10 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
             <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">
               There is currently no verified direct route record between{' '}
               <strong>{originMun?.municipality_name}</strong> and{' '}
-              <strong>{destMun?.municipality_name}</strong>. Many inter-municipal
-              trips in Antique connect through{' '}
-              <strong>San Jose de Buenavista</strong> (or{' '}
+              <strong>{destMun?.municipality_name}</strong>. Reverse trips are
+              shown only when a corridor is explicitly recorded as
+              bidirectional. Many inter-municipal trips in Antique connect
+              through <strong>San Jose de Buenavista</strong> (or{' '}
               <strong>Culasi</strong> for northern/island transfers). Please
               verify transfer options at your municipal public market or tourism
               office.
@@ -171,15 +173,20 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {matchingRoutes.map((item) => {
-                    const isReversed =
-                      originId === item.destination.municipality_id &&
-                      originId !== item.origin.municipality_id;
+                    const isReversed = isReverseMatch(item.route, originId);
                     const boarding = isReversed
                       ? item.route.dropoff_location
                       : item.route.boarding_location;
                     const dropoff = isReversed
                       ? item.route.boarding_location
                       : item.route.dropoff_location;
+                    const scheduleText = item.schedule
+                      ? `${item.schedule.departure_time} · ${
+                          item.schedule.operating_days_note ||
+                          item.schedule.operating_days.join(', ') ||
+                          'Operating days pending verification'
+                        }`
+                      : 'Not yet verified — confirm dispatch schedule at terminal';
 
                     return (
                       <tr key={item.route.route_id} className="align-top hover:bg-slate-50/70">
@@ -211,12 +218,10 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
                             : 'Not yet verified — confirm approved fare before boarding'}
                         </td>
                         <td className="px-4 py-4 text-xs text-slate-700 max-w-[220px]">
-                          {item.schedule
-                            ? `${item.schedule.departure_time} · ${item.schedule.operating_days}`
-                            : 'Not yet verified — confirm dispatch schedule at terminal'}
+                          {scheduleText}
                         </td>
-                        <td className="px-4 py-4 whitespace-nowrap">
-                          <VerificationLabel status={item.route.verification_status} />
+                        <td className="px-4 py-4">
+                          <VerificationBadges verification={item.route.verification} />
                           <div className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums">
                             {item.source.verification_date}
                           </div>
@@ -256,10 +261,22 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
               <div className="flex items-start justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-950">
                   <MapPin className="h-3.5 w-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-                  {item.origin.municipality_name} →{' '}
-                  {item.destination.municipality_name}
+                  {item.route.direction === 'intra_municipality' ? (
+                    <>
+                      {item.origin.municipality_name}
+                      <span className="font-normal text-slate-500">
+                        {' '}
+                        · local crossing
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      {item.origin.municipality_name} →{' '}
+                      {item.destination.municipality_name}
+                    </>
+                  )}
                 </span>
-                <VerificationLabel status={item.route.verification_status} />
+                <VerificationBadges verification={item.route.verification} />
               </div>
               <p className="mt-1.5 text-xs text-teal-700 font-medium">
                 {item.transportType.type_name}

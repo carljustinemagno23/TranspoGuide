@@ -15,6 +15,7 @@ import {
   type ChatbotResponse,
 } from '../services/chatbotEngine';
 import { VerificationLabel } from './VerificationLabel';
+import { VerificationBadges } from './VerificationBadges';
 import type { LanguageCode } from '../types/database';
 
 interface ChatMessage {
@@ -342,9 +343,11 @@ export function ChatbotModal({
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
                               <span className="font-display text-sm font-semibold text-sky-950">
-                                {card.origin} → {card.destination}
+                                {card.origin === card.destination
+                                  ? card.origin
+                                  : `${card.origin} → ${card.destination}`}
                               </span>
-                              <VerificationLabel status={card.verificationStatus} />
+                              <VerificationBadges verification={card.verification} />
                             </div>
                             <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                               <div>

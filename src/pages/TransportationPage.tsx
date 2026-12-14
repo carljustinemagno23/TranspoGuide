@@ -6,8 +6,16 @@ import {
   transportationTypes,
 } from '../services/databaseService';
 import { normalizeText } from '../services/chatbotEngine';
-import { VerificationLabel } from '../components/VerificationLabel';
-import type { VerificationStatus } from '../types/database';
+import { VerificationBadges } from '../components/VerificationBadges';
+import type { RouteRecord, VerificationState } from '../types/database';
+
+const ANY_DIMENSION_MATCHES = (
+  route: RouteRecord,
+  status: VerificationState
+): boolean =>
+  [route.verification.corridor, route.verification.operational, route.verification.tariff].some(
+    (dimension) => dimension.status === status
+  );
 
 export function TransportationPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,7 +23,7 @@ export function TransportationPage() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [originFilter, setOriginFilter] = useState('all');
   const [destinationFilter, setDestinationFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | VerificationStatus>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | VerificationState>('all');
   const [includeSampleDemo, setIncludeSampleDemo] = useState(false);
 
   const allRoutes = useMemo(
@@ -53,7 +61,7 @@ export function TransportationPage() {
       }
       if (
         statusFilter !== 'all' &&
-        item.route.verification_status !== statusFilter
+        !ANY_DIMENSION_MATCHES(item.route, statusFilter)
       ) {
         return false;
       }
@@ -250,9 +258,10 @@ export function TransportationPage() {
             {(
               [
                 { val: 'all', label: 'All Statuses' },
-                { val: 'Verified', label: 'Verified' },
+                { val: 'Verified', label: 'Any dimension verified' },
                 { val: 'Pending verification', label: 'Pending verification' },
-                { val: 'Information unavailable', label: 'Information unavailable' },
+                { val: 'Unverified', label: 'Unverified' },
+                { val: 'Outdated', label: 'Outdated' },
               ] as const
             ).map((tab) => (
               <button
@@ -335,7 +344,7 @@ export function TransportationPage() {
                 </div>
 
                 <div className="flex flex-col items-end gap-1">
-                  <VerificationLabel status={item.route.verification_status} />
+                  <VerificationBadges verification={item.route.verification} />
                   <span className="text-xs text-slate-500">
                     Availability: {item.route.availability_status}
                   </span>
@@ -389,8 +398,26 @@ export function TransportationPage() {
                   </dt>
                   <dd className="mt-0.5 text-slate-800">
                     {item.schedule
-                      ? `${item.schedule.departure_time} (${item.schedule.operating_days})`
+                      ? `${item.schedule.departure_time} (${
+                          item.schedule.operating_days_note ||
+                          item.schedule.operating_days.join(', ') ||
+                          'Operating days pending verification'
+                        })`
                       : 'Pending verification — confirm dispatch schedule locally'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-slate-500">
+                    Direction
+                  </dt>
+                  <dd className="mt-0.5 text-slate-800">
+                    {item.route.direction === 'bidirectional'
+                      ? 'Recorded in both directions'
+                      : item.route.direction === 'intra_municipality'
+                        ? 'Intra-municipality connection (within one town)'
+                        : item.route.direction === 'circular'
+                          ? 'Circular route'
+                          : 'Recorded origin → destination only'}
                   </dd>
                 </div>
                 <div>

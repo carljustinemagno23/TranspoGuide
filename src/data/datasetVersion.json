@@ -1,0 +1,6 @@
+{
+  "schema_version": 2,
+  "migrated_at": "2026-12-14",
+  "migration": "scripts/migrate-v2.mjs",
+  "notes": "Schema v2 adds three-dimensional verification, structured fares/schedules, contacts, route direction/stops and nullable geography. No values were invented."
+}

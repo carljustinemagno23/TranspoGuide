@@ -11,8 +11,8 @@ import {
   CarTaxiFront,
 } from 'lucide-react';
 import {
+  getDataStatistics,
   getMunicipalityDetails,
-  getVerifiedDatabaseCounts,
   municipalities,
   transportationTypes,
 } from '../services/databaseService';
@@ -36,7 +36,7 @@ export function HomePage({
   onNavigate,
   onSelectMunicipality,
 }: HomePageProps) {
-  const counts = getVerifiedDatabaseCounts();
+  const stats = getDataStatistics();
   const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   return (
@@ -113,7 +113,7 @@ export function HomePage({
               <MapPin className="h-4 w-4" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-3xl font-bold text-sky-950 tabular-nums">
-              {counts.municipalitiesCount}
+              {stats.municipalities}
             </p>
             <p className="mt-1 text-sm font-semibold text-slate-800">
               18 Municipalities
@@ -135,9 +135,9 @@ export function HomePage({
               <Bus className="h-4 w-4" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-3xl font-bold text-sky-950 tabular-nums">
-              {counts.transportTypesCount}
+              {stats.transportationTypesVerified}
               <span className="ml-1 text-base font-normal text-slate-400">
-                / {counts.totalTransportCategories}
+                / {stats.transportationTypes}
               </span>
             </p>
             <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -160,13 +160,14 @@ export function HomePage({
               <RouteIcon className="h-4 w-4" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-3xl font-bold text-sky-950 tabular-nums">
-              {counts.routesCount}
+              {stats.productionRoutes}
             </p>
             <p className="mt-1 text-sm font-semibold text-slate-800">
               Transportation Routes
             </p>
             <p className="mt-0.5 text-xs text-slate-500">
-              Excludes sample demonstration entries
+              {stats.verifiedCorridors} with a verified corridor · demo entries
+              excluded
             </p>
           </button>
 
@@ -182,7 +183,7 @@ export function HomePage({
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-3xl font-bold text-sky-950 tabular-nums">
-              {counts.faqsCount}
+              {stats.faqs}
             </p>
             <p className="mt-1 text-sm font-semibold text-slate-800">
               Frequently Asked Questions
@@ -191,6 +192,54 @@ export function HomePage({
               English · Filipino · Kinaray-a
             </p>
           </button>
+        </div>
+      </section>
+
+      {/* Verification snapshot — dimensions are never summed into one badge */}
+      <section
+        aria-label="Verification status summary"
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+      >
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-lg font-bold text-sky-950">
+              Verification Snapshot
+            </h2>
+            <p className="text-xs text-slate-500">
+              Schema v{stats.schemaVersion} · each dimension is counted
+              independently
+            </p>
+          </div>
+
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { label: 'Verified corridors', value: stats.verifiedCorridors },
+              { label: 'Verified operations', value: stats.verifiedOperational },
+              { label: 'Verified fares', value: stats.verifiedTariffs },
+              { label: 'Verified schedules', value: stats.verifiedSchedules },
+              { label: 'Pending verification', value: stats.pendingVerification },
+              { label: 'Unverified records', value: stats.unverifiedRecords },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"
+              >
+                <dt className="text-[11px] leading-tight font-medium text-slate-500">
+                  {item.label}
+                </dt>
+                <dd className="mt-0.5 font-display text-xl font-bold text-sky-950 tabular-nums">
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            Fares, schedules and operational details are counted only when their
+            own dimension is verified. {stats.routesMissingFare} of{' '}
+            {stats.productionRoutes} routes have no fare record and{' '}
+            {stats.routesMissingSchedule} have no schedule record.
+          </p>
         </div>
       </section>
 

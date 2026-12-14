@@ -14,6 +14,7 @@ import type {
   FAQRecord,
   LanguageCode,
   Municipality,
+  RouteVerification,
   TerminalRecord,
   TransportationType,
   VerificationStatus,
@@ -29,6 +30,7 @@ export interface StructuredChatbotCard {
   boardingPoint: string;
   dropoffPoint: string;
   verificationStatus: VerificationStatus;
+  verification: RouteVerification;
   sourceName: string;
   lastVerifiedDate: string;
 }
@@ -265,11 +267,16 @@ function buildStructuredCard(
       ? view.fare.fare_amount
       : unverifiedFareFallback,
     scheduleText: view.schedule
-      ? `${view.schedule.departure_time} (${view.schedule.operating_days})`
+      ? `${view.schedule.departure_time} (${
+          view.schedule.operating_days_note ||
+          view.schedule.operating_days.join(', ') ||
+          'operating days pending verification'
+        })`
       : unverifiedScheduleFallback,
     boardingPoint: boarding,
     dropoffPoint: dropoff,
     verificationStatus: view.route.verification_status,
+    verification: view.route.verification,
     sourceName: view.source.source_name,
     lastVerifiedDate: view.source.verification_date,
   };
