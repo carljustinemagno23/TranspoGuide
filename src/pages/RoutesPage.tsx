@@ -1,293 +1,835 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Info, MapPin, MessageSquare } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
-  findRoutesBetween,
-  getEnrichedRoutes,
-  getMunicipalityById,
-  isReverseMatch,
-  municipalities,
-} from '../services/databaseService';
-import { VerificationBadges } from '../components/VerificationBadges';
+  ArrowLeftRight,
+  CircleAlert,
+  CircleHelp,
+  Info,
+  Loader2,
+  MapPin,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { municipalities } from '../services/databaseService';
+import {
+  DEFAULT_FILTERS,
+  getDocumentedCorridors,
+  getTransportationTypeOptions,
+  queriesEqual,
+  searchRoutes,
+  validateRouteQuery,
+  type RouteOption,
+  type RouteSearchFilters,
+  type RouteSearchQuery,
+  type RouteSearchResult,
+  type SearchValidationError,
+} from '../services/routeFinderService';
+import { RouteOptionCard } from '../components/route-finder/RouteOptionCard';
+import { TransferJourneyCard } from '../components/route-finder/TransferJourneyCard';
+import { TransportTypeIcon } from '../components/route-finder/TransportTypeIcon';
 
 interface RoutesPageProps {
   onOpenChatbotWithQuestion: (question: string) => void;
 }
 
+type SearchPhase = 'idle' | 'loading' | 'ready' | 'invalid' | 'error';
+
+const ZONES = [
+  'Southern Antique',
+  'Central Antique',
+  'Northern Antique',
+  'Island Municipality',
+] as const;
+
+const QUICK_PICKS: Array<{ originId: string; destinationId: string; label: string }> = [
+  { originId: 'MUN-12', destinationId: 'MUN-06', label: 'San Jose → Culasi' },
+  { originId: 'MUN-12', destinationId: 'MUN-15', label: 'San Jose → Sibalom' },
+  { originId: 'MUN-12', destinationId: 'MUN-13', label: 'San Jose → San Remigio' },
+  { originId: 'MUN-12', destinationId: 'MUN-05', label: 'San Jose → Caluya' },
+];
+
+const typeOptions = getTransportationTypeOptions();
+
+function municipalityName(id: string): string {
+  return (
+    municipalities.find((municipality) => municipality.municipality_id === id)
+      ?.municipality_name ?? id
+  );
+}
+
+function ResultsSkeleton() {
+  return (
+    <div className="space-y-3" aria-hidden="true">
+      {[0, 1].map((key) => (
+        <div
+          key={key}
+          className="animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
+        >
+          <div className="h-4 w-40 rounded bg-slate-200" />
+          <div className="mt-4 h-3 w-3/4 rounded bg-slate-100" />
+          <div className="mt-2 h-3 w-1/2 rounded bg-slate-100" />
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="h-14 rounded-xl bg-slate-100" />
+            <div className="h-14 rounded-xl bg-slate-100" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EmptyPanel({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center">
+      <CircleHelp
+        className="mx-auto h-8 w-8 text-slate-400"
+        aria-hidden="true"
+      />
+      <h3 className="mt-3 font-display text-base font-bold text-slate-900">
+        {title}
+      </h3>
+      <div className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
+        {children}
+      </div>
+      {action && <div className="mt-4 flex justify-center">{action}</div>}
+    </div>
+  );
+}
+
+function FiltersPanel({
+  filters,
+  onChange,
+}: {
+  filters: RouteSearchFilters;
+  onChange: (next: RouteSearchFilters) => void;
+}) {
+  const items: Array<{ key: keyof RouteSearchFilters; label: string; hint: string }> = [
+    {
+      key: 'includeDirect',
+      label: 'Direct routes',
+      hint: 'Corridors recorded between the two municipalities.',
+    },
+    {
+      key: 'includeTransfers',
+      label: 'Routes with transfers',
+      hint: 'Two recorded legs joined at a shared municipality.',
+    },
+    {
+      key: 'verifiedOnly',
+      label: 'Verified corridors only',
+      hint: 'Only routes whose corridor dimension is Verified.',
+    },
+    {
+      key: 'hasFareRecord',
+      label: 'Has fare record',
+      hint: 'Routes with a fare record (verification is still shown).',
+    },
+    {
+      key: 'hasScheduleRecord',
+      label: 'Has schedule record',
+      hint: 'Routes with usable departure or operating-day information.',
+    },
+  ];
+
+  return (
+    <fieldset className="mt-4 border-t border-slate-100 pt-4">
+      <legend className="sr-only">Result filters</legend>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {items.map((item) => (
+          <label
+            key={item.key}
+            title={item.hint}
+            className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600"
+          >
+            <input
+              type="checkbox"
+              checked={filters[item.key]}
+              onChange={(event) =>
+                onChange({ ...filters, [item.key]: event.target.checked })
+              }
+              className="h-4 w-4 accent-teal-700"
+            />
+            {item.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
-  const [originId, setOriginId] = useState('MUN-12'); // San Jose de Buenavista
-  const [destinationId, setDestinationId] = useState('MUN-06'); // Culasi
+  const [originId, setOriginId] = useState('');
+  const [destinationId, setDestinationId] = useState('');
+  const [transportationTypeId, setTransportationTypeId] = useState('all');
+  const [filters, setFilters] = useState<RouteSearchFilters>(DEFAULT_FILTERS);
 
-  const matchingRoutes = useMemo(() => {
-    if (!originId || !destinationId) return [];
-    return findRoutesBetween(originId, destinationId, {
-      includeSampleDemo: false,
-    });
-  }, [originId, destinationId]);
+  const [phase, setPhase] = useState<SearchPhase>('idle');
+  const [result, setResult] = useState<RouteSearchResult | null>(null);
+  const [errors, setErrors] = useState<SearchValidationError[]>([]);
+  const [fatalError, setFatalError] = useState<string | null>(null);
+  const [submittedQuery, setSubmittedQuery] = useState<RouteSearchQuery | null>(
+    null
+  );
 
-  const allCorridors = useMemo(
-    () => getEnrichedRoutes({ includeSampleDemo: false }),
+  const timerRef = useRef<number | null>(null);
+  const resultsRef = useRef<HTMLHeadingElement | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
     []
   );
 
-  const originMun = getMunicipalityById(originId);
-  const destMun = getMunicipalityById(destinationId);
+  const draftQuery = useMemo<RouteSearchQuery>(
+    () => ({
+      originId,
+      destinationId,
+      transportationTypeId,
+      filters,
+    }),
+    [originId, destinationId, transportationTypeId, filters]
+  );
+
+  const duplicateSearch =
+    phase === 'ready' &&
+    submittedQuery !== null &&
+    queriesEqual(draftQuery, submittedQuery);
+
+  const filtersChanged =
+    phase === 'ready' &&
+    submittedQuery !== null &&
+    !queriesEqual(draftQuery, submittedQuery);
+
+  const errorFor = (field: string) =>
+    errors.find((error) => error.field === field)?.message;
+
+  const executeSearch = (query: RouteSearchQuery) => {
+    if (phase === 'loading') return;
+    if (
+      submittedQuery !== null &&
+      phase === 'ready' &&
+      queriesEqual(query, submittedQuery)
+    ) {
+      return; // duplicate search prevention
+    }
+
+    const validation = validateRouteQuery(query);
+    if (!validation.ok) {
+      setErrors(validation.errors);
+      setResult(null);
+      setPhase('invalid');
+      return;
+    }
+
+    setErrors([]);
+    setFatalError(null);
+    setPhase('loading');
+
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      try {
+        const outcome = searchRoutes(query);
+        if (outcome.status === 'invalid') {
+          setErrors(outcome.errors);
+          setPhase('invalid');
+          return;
+        }
+        setResult(outcome.result);
+        setSubmittedQuery(query);
+        setPhase('ready');
+        window.requestAnimationFrame(() => resultsRef.current?.focus());
+      } catch {
+        setFatalError(
+          'The route search could not be completed. The dataset may have failed to load.'
+        );
+        setPhase('error');
+      }
+    }, 320);
+  };
+
+  const handleSearch = () => executeSearch(draftQuery);
 
   const handleSwap = () => {
     setOriginId(destinationId);
     setDestinationId(originId);
   };
 
+  const handleClear = () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setOriginId('');
+    setDestinationId('');
+    setTransportationTypeId('all');
+    setFilters(DEFAULT_FILTERS);
+    setErrors([]);
+    setFatalError(null);
+    setResult(null);
+    setSubmittedQuery(null);
+    setPhase('idle');
+  };
+
+  const clearFiltersAndSearch = () => {
+    setFilters(DEFAULT_FILTERS);
+    setTransportationTypeId('all');
+    executeSearch({
+      ...draftQuery,
+      transportationTypeId: 'all',
+      filters: DEFAULT_FILTERS,
+    });
+  };
+
+  const quickPick = (origin: string, destination: string) => {
+    if (phase === 'loading') return;
+    setOriginId(origin);
+    setDestinationId(destination);
+    executeSearch({ ...draftQuery, originId: origin, destinationId: destination });
+  };
+
+  const loadCorridor = (option: RouteOption) => {
+    if (phase === 'loading') return;
+    setOriginId(option.fromMunicipalityId);
+    setDestinationId(option.toMunicipalityId);
+    executeSearch({
+      ...draftQuery,
+      originId: option.fromMunicipalityId,
+      destinationId: option.toMunicipalityId,
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const browseCorridors = useMemo(() => getDocumentedCorridors(), []);
+  const interMunicipalCorridors = browseCorridors.filter(
+    (option) => option.fromMunicipalityId !== option.toMunicipalityId
+  );
+
+  const chatbotQuestion =
+    result && result.query.originId && result.query.destinationId
+      ? `How can I travel from ${municipalityName(result.query.originId)} to ${municipalityName(result.query.destinationId)}?`
+      : null;
+
+  const hasResults =
+    result !== null && (result.direct.length > 0 || result.transfers.length > 0);
+
+  const availableModes = result
+    ? Array.from(
+        new Set(
+          [
+            ...result.direct.map((option) => option.transportType.type_name),
+            ...result.transfers.flatMap((journey) => [
+              journey.leg1.transportType.type_name,
+              journey.leg2.transportType.type_name,
+            ]),
+          ].filter(Boolean)
+        )
+      )
+    : [];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="border-b border-slate-200 pb-6">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-sky-950">
-          Antique Route Directory
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
-          Select an origin and destination municipality within Antique Province
-          to compare documented transportation options, boarding points,
-          drop-off areas, and verified fare or schedule status. Travel times and
-          map polylines are intentionally omitted unless backed by a verified
-          routing service.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
+        <div>
+          <p className="text-[11px] font-bold tracking-[0.14em] text-teal-700 uppercase">
+            Route Finder
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-sky-950">
+            Find a documented way across Antique
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            Choose two of the 18 municipalities. The finder matches recorded
+            corridors, shows each verification dimension separately, and labels
+            missing fares, schedules, distances and travel times as{' '}
+            <em>not recorded</em>. It never invents a connection.
+          </p>
+        </div>
+        {chatbotQuestion && (
+          <button
+            type="button"
+            onClick={() => onOpenChatbotWithQuestion(chatbotQuestion)}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+          >
+            <Info className="h-3.5 w-3.5" aria-hidden="true" />
+            Ask the chatbot about this journey
+          </button>
+        )}
       </div>
 
-      {/* Route Selector Card */}
       <section
-        aria-label="Route finder controls"
-        className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+        aria-label="Route search"
+        className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
       >
-        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-11">
-          <div className="md:col-span-5">
+        <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)]">
+          <div>
             <label
               htmlFor="route-origin"
               className="block text-xs font-semibold text-slate-600"
             >
-              Origin Municipality
+              From <span className="text-rose-600">*</span>
             </label>
             <select
               id="route-origin"
               value={originId}
-              onChange={(e) => setOriginId(e.target.value)}
+              onChange={(event) => setOriginId(event.target.value)}
+              aria-invalid={Boolean(errorFor('originId'))}
+              aria-describedby={
+                errorFor('originId') ? 'route-origin-error' : undefined
+              }
               className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none"
             >
-              {municipalities.map((m) => (
-                <option key={m.municipality_id} value={m.municipality_id}>
-                  {m.municipality_name} ({m.district_zone})
-                </option>
+              <option value="">Select origin municipality</option>
+              {ZONES.map((zone) => (
+                <optgroup key={zone} label={zone}>
+                  {municipalities
+                    .filter((municipality) => municipality.district_zone === zone)
+                    .map((municipality) => (
+                      <option
+                        key={municipality.municipality_id}
+                        value={municipality.municipality_id}
+                      >
+                        {municipality.municipality_name}
+                      </option>
+                    ))}
+                </optgroup>
               ))}
             </select>
+            {errorFor('originId') && (
+              <p id="route-origin-error" className="mt-1 text-xs text-rose-700">
+                {errorFor('originId')}
+              </p>
+            )}
           </div>
 
-          <div className="flex justify-center md:col-span-1">
+          <div className="flex justify-center">
             <button
               type="button"
               onClick={handleSwap}
               aria-label="Swap origin and destination municipalities"
+              title="Swap origin and destination"
               className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sky-900 transition-colors hover:border-teal-500 hover:bg-teal-50"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="md:col-span-5">
+          <div>
             <label
               htmlFor="route-destination"
               className="block text-xs font-semibold text-slate-600"
             >
-              Destination Municipality
+              To <span className="text-rose-600">*</span>
             </label>
             <select
               id="route-destination"
               value={destinationId}
-              onChange={(e) => setDestinationId(e.target.value)}
+              onChange={(event) => setDestinationId(event.target.value)}
+              aria-invalid={Boolean(errorFor('destinationId'))}
+              aria-describedby={
+                errorFor('destinationId') ? 'route-destination-error' : undefined
+              }
               className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none"
             >
-              {municipalities.map((m) => (
-                <option key={m.municipality_id} value={m.municipality_id}>
-                  {m.municipality_name} ({m.district_zone})
-                </option>
+              <option value="">Select destination municipality</option>
+              {ZONES.map((zone) => (
+                <optgroup key={zone} label={zone}>
+                  {municipalities
+                    .filter((municipality) => municipality.district_zone === zone)
+                    .map((municipality) => (
+                      <option
+                        key={municipality.municipality_id}
+                        value={municipality.municipality_id}
+                      >
+                        {municipality.municipality_name}
+                      </option>
+                    ))}
+                </optgroup>
               ))}
             </select>
+            {errorFor('destinationId') && (
+              <p
+                id="route-destination-error"
+                className="mt-1 text-xs text-rose-700"
+              >
+                {errorFor('destinationId')}
+              </p>
+            )}
           </div>
         </div>
-      </section>
 
-      {/* Matching Route Results */}
-      <section className="mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold text-sky-950">
-            {originMun?.municipality_name} → {destMun?.municipality_name}
-          </h2>
-          {originMun && destMun && (
+        <div className="mt-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            Transportation type
+          </p>
+          <div
+            role="group"
+            aria-label="Transportation type"
+            className="mt-2 flex flex-wrap gap-1.5"
+          >
             <button
               type="button"
-              onClick={() =>
-                onOpenChatbotWithQuestion(
-                  `How can I travel from ${originMun.municipality_name} to ${destMun.municipality_name}?`
-                )
-              }
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+              aria-pressed={transportationTypeId === 'all'}
+              onClick={() => setTransportationTypeId('all')}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                transportationTypeId === 'all'
+                  ? 'border-sky-950 bg-sky-950 text-white'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-teal-600 hover:text-teal-700'
+              }`}
             >
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Ask Chatbot about this route</span>
+              All modes
             </button>
+            {typeOptions.map((type) => {
+              const disabled = type.routeCount === 0;
+              const active = transportationTypeId === type.id;
+              return (
+                <button
+                  key={type.id}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={disabled}
+                  title={
+                    disabled
+                      ? `No route records for ${type.name}`
+                      : `${type.routeCount} recorded route(s)`
+                  }
+                  onClick={() => setTransportationTypeId(type.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    disabled
+                      ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400'
+                      : active
+                        ? 'cursor-pointer border-sky-950 bg-sky-950 text-white'
+                        : 'cursor-pointer border-slate-200 bg-white text-slate-600 hover:border-teal-600 hover:text-teal-700'
+                  }`}
+                >
+                  <TransportTypeIcon iconKey={type.iconKey} className="h-3.5 w-3.5" />
+                  {type.name}
+                  <span
+                    className={`text-[10px] font-normal ${
+                      active ? 'text-sky-200' : 'text-slate-400'
+                    }`}
+                  >
+                    {type.routeCount}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <FiltersPanel filters={filters} onChange={setFilters} />
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            onClick={handleSearch}
+            disabled={phase === 'loading' || duplicateSearch}
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-teal-700 px-5 text-sm font-bold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-55"
+          >
+            {phase === 'loading' ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Search className="h-4 w-4" aria-hidden="true" />
+            )}
+            {phase === 'loading'
+              ? 'Searching…'
+              : duplicateSearch
+                ? 'Results shown'
+                : 'Search routes'}
+          </button>
+          <button
+            type="button"
+            onClick={handleClear}
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            Clear search
+          </button>
+
+          {filtersChanged && (
+            <span className="text-xs font-medium text-amber-800">
+              Search settings changed — search again to apply.
+            </span>
           )}
         </div>
 
-        {matchingRoutes.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-8 text-center">
-            <Info
-              className="mx-auto h-8 w-8 text-slate-400"
-              aria-hidden="true"
-            />
-            <h3 className="mt-3 font-display text-base font-semibold text-slate-900">
-              No direct route information currently available
-            </h3>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">
-              There is currently no verified direct route record between{' '}
-              <strong>{originMun?.municipality_name}</strong> and{' '}
-              <strong>{destMun?.municipality_name}</strong>. Reverse trips are
-              shown only when a corridor is explicitly recorded as
-              bidirectional. Many inter-municipal trips in Antique connect
-              through <strong>San Jose de Buenavista</strong> (or{' '}
-              <strong>Culasi</strong> for northern/island transfers). Please
-              verify transfer options at your municipal public market or tourism
-              office.
-            </p>
+        {phase === 'idle' && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-[11px] font-semibold text-slate-500">
+              Try:
+            </span>
+            {QUICK_PICKS.map((pick) => (
+              <button
+                key={pick.label}
+                type="button"
+                onClick={() => quickPick(pick.originId, pick.destinationId)}
+                className="cursor-pointer text-[11.5px] font-semibold text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-800"
+              >
+                {pick.label}
+              </button>
+            ))}
           </div>
-        ) : (
-          <div className="mt-4 space-y-4">
-            {/* Comparison Table for Verified/Pending Options */}
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-semibold text-slate-600">
-                  <tr>
-                    <th className="px-4 py-3">Transportation Type</th>
-                    <th className="px-4 py-3">Route & Corridor</th>
-                    <th className="px-4 py-3">Boarding & Drop-off</th>
-                    <th className="px-4 py-3">Fare Status</th>
-                    <th className="px-4 py-3">Schedule Status</th>
-                    <th className="px-4 py-3">Verification</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {matchingRoutes.map((item) => {
-                    const isReversed = isReverseMatch(item.route, originId);
-                    const boarding = isReversed
-                      ? item.route.dropoff_location
-                      : item.route.boarding_location;
-                    const dropoff = isReversed
-                      ? item.route.boarding_location
-                      : item.route.dropoff_location;
-                    const scheduleText = item.schedule
-                      ? `${item.schedule.departure_time} · ${
-                          item.schedule.operating_days_note ||
-                          item.schedule.operating_days.join(', ') ||
-                          'Operating days pending verification'
-                        }`
-                      : 'Not yet verified — confirm dispatch schedule at terminal';
+        )}
 
-                    return (
-                      <tr key={item.route.route_id} className="align-top hover:bg-slate-50/70">
-                        <td className="px-4 py-4 font-semibold text-sky-950 whitespace-nowrap">
-                          {item.transportType.type_name}
-                          <div className="mt-0.5 font-mono text-xs font-normal text-slate-500 tabular-nums">
-                            {item.route.route_id}
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 text-slate-700 max-w-xs">
-                          <p>{item.route.route_description}</p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            Operator: {item.operator.operator_name}
-                          </p>
-                        </td>
-                        <td className="px-4 py-4 text-xs text-slate-700 max-w-xs">
-                          <p>
-                            <strong className="text-slate-900">Board:</strong>{' '}
-                            {boarding}
-                          </p>
-                          <p className="mt-1">
-                            <strong className="text-slate-900">Drop-off:</strong>{' '}
-                            {dropoff}
-                          </p>
-                        </td>
-                        <td className="px-4 py-4 text-xs text-slate-700 max-w-[200px]">
-                          {item.fare
-                            ? item.fare.fare_amount
-                            : 'Not yet verified — confirm approved fare before boarding'}
-                        </td>
-                        <td className="px-4 py-4 text-xs text-slate-700 max-w-[220px]">
-                          {scheduleText}
-                        </td>
-                        <td className="px-4 py-4">
-                          <VerificationBadges verification={item.route.verification} />
-                          <div className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums">
-                            {item.source.verification_date}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+        {errors.length > 0 && (
+          <div
+            role="alert"
+            className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-800"
+          >
+            <ul className="list-inside list-disc space-y-0.5">
+              {errors.map((error) => (
+                <li key={`${error.code}-${error.field}`}>{error.message}</li>
+              ))}
+            </ul>
           </div>
         )}
       </section>
 
-      {/* Quick Browse of Documented Corridors */}
-      <section className="mt-12 border-t border-slate-200 pt-8">
-        <h2 className="font-display text-lg font-bold text-sky-950">
-          All Documented Antique Corridors ({allCorridors.length})
-        </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Click any documented corridor below to load it into the route
-          comparison view above.
-        </p>
+      <section
+        aria-label="Route results"
+        aria-live="polite"
+        aria-busy={phase === 'loading'}
+        className="mt-8"
+      >
+        {phase === 'idle' && (
+          <EmptyPanel title="Select an origin and destination">
+            The finder only matches corridors that exist in the dataset. If no
+            record connects two towns, it says so instead of inventing a route,
+            fare or departure time.
+          </EmptyPanel>
+        )}
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {allCorridors.map((item) => (
-            <button
-              key={item.route.route_id}
-              type="button"
-              onClick={() => {
-                setOriginId(item.origin.municipality_id);
-                setDestinationId(item.destination.municipality_id);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="flex cursor-pointer flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-teal-500"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-950">
-                  <MapPin className="h-3.5 w-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-                  {item.route.direction === 'intra_municipality' ? (
-                    <>
-                      {item.origin.municipality_name}
-                      <span className="font-normal text-slate-500">
-                        {' '}
-                        · local crossing
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      {item.origin.municipality_name} →{' '}
-                      {item.destination.municipality_name}
-                    </>
-                  )}
+        {phase === 'loading' && <ResultsSkeleton />}
+
+        {phase === 'error' && (
+          <EmptyPanel
+            title="Route search failed"
+            action={
+              <button
+                type="button"
+                onClick={handleSearch}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-sky-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-950"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Try again
+              </button>
+            }
+          >
+            {fatalError}
+          </EmptyPanel>
+        )}
+
+        {phase === 'invalid' && (
+          <EmptyPanel title="Check the search fields">
+            Fix the highlighted fields above. Origin and destination must be two
+            different municipalities among the 18 in Antique.
+          </EmptyPanel>
+        )}
+
+        {phase === 'ready' && result && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <h2
+                ref={resultsRef}
+                tabIndex={-1}
+                className="font-display text-xl font-bold text-sky-950 outline-none"
+              >
+                {municipalityName(result.query.originId)} →{' '}
+                {municipalityName(result.query.destinationId)}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {result.direct.length} direct · {result.transfers.length}{' '}
+                connecting
+                {result.meta.hiddenByFilters > 0
+                  ? ` · ${result.meta.hiddenByFilters} hidden by filters`
+                  : ''}
+              </p>
+            </div>
+
+            {availableModes.length > 0 && (
+              <p className="-mt-1 text-xs text-slate-500">
+                Recorded modes:{' '}
+                <span className="font-semibold text-slate-700">
+                  {availableModes.join(', ')}
                 </span>
-                <VerificationBadges verification={item.route.verification} />
-              </div>
-              <p className="mt-1.5 text-xs text-teal-700 font-medium">
-                {item.transportType.type_name}
               </p>
-              <p className="mt-1 line-clamp-2 text-xs text-slate-600">
-                {item.route.route_description}
-              </p>
-            </button>
-          ))}
-        </div>
+            )}
+
+            {result.notices.length > 0 && (
+              <ul className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-900">
+                {result.notices.map((notice) => (
+                  <li key={notice} className="flex gap-1.5">
+                    <Info className="mt-0.5 h-3.5 w-3.5 flex-none" aria-hidden="true" />
+                    <span>{notice}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {hasResults ? (
+              <>
+                {result.direct.length > 0 && (
+                  <div>
+                    <h3 className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-slate-500 uppercase">
+                      Direct routes ({result.direct.length})
+                      <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+                    </h3>
+                    <div className="space-y-3">
+                      {result.direct.map((option, index) => (
+                        <RouteOptionCard
+                          key={option.key}
+                          option={option}
+                          alternative={index > 0}
+                          onAskChatbot={onOpenChatbotWithQuestion}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {result.direct.length === 0 && result.transfers.length > 0 && (
+                  <p className="flex items-start gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                    <Info className="mt-0.5 h-3.5 w-3.5 flex-none" aria-hidden="true" />
+                    No direct corridor is recorded. The connecting journeys
+                    below use two recorded legs.
+                  </p>
+                )}
+
+                {result.transfers.length > 0 && (
+                  <div>
+                    <h3 className="mb-2 mt-4 flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-slate-500 uppercase">
+                      Connecting routes ({result.transfers.length})
+                      <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+                    </h3>
+                    <div className="space-y-3">
+                      {result.transfers.map((journey) => (
+                        <TransferJourneyCard
+                          key={journey.id}
+                          journey={journey}
+                          onAskChatbot={onOpenChatbotWithQuestion}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <p className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
+                  Fares, schedules, distances and durations appear only when they
+                  exist in the dataset. “Not recorded” means nobody has collected
+                  that value yet — it is not an estimate.
+                </p>
+              </>
+            ) : (
+              <EmptyPanel
+                title={
+                  result.meta.hiddenByFilters > 0
+                    ? 'No results match these filters'
+                    : 'No documented route found'
+                }
+                action={
+                  result.meta.hiddenByFilters > 0 ? (
+                    <button
+                      type="button"
+                      onClick={clearFiltersAndSearch}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-sky-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-950"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Clear filters and search again
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenChatbotWithQuestion(
+                          `How can I travel from ${municipalityName(
+                            result.query.originId
+                          )} to ${municipalityName(
+                            result.query.destinationId
+                          )}?`
+                        )
+                      }
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+                    >
+                      <CircleAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                      Ask the chatbot for guidance
+                    </button>
+                  )
+                }
+              >
+                {result.meta.hiddenByFilters > 0 ? (
+                  <>
+                    {result.meta.hiddenByFilters} documented option(s) exist for{' '}
+                    {municipalityName(result.query.originId)} →{' '}
+                    {municipalityName(result.query.destinationId)} but were
+                    removed by the selected transportation type or filters.
+                  </>
+                ) : (
+                  <>
+                    No corridor record connects{' '}
+                    <strong>{municipalityName(result.query.originId)}</strong> and{' '}
+                    <strong>{municipalityName(result.query.destinationId)}</strong>.
+                    This does not prove travel is impossible — the dataset is
+                    incomplete. Many trips connect through hubs such as San Jose
+                    de Buenavista or Culasi. Verify locally before travelling.
+                  </>
+                )}
+              </EmptyPanel>
+            )}
+          </div>
+        )}
       </section>
+
+      {interMunicipalCorridors.length > 0 && (
+        <section className="mt-12 border-t border-slate-200 pt-8">
+          <h2 className="font-display text-lg font-bold text-sky-950">
+            Browse documented corridors
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Jump straight to a recorded corridor. Each chip is a real route
+            record, not a suggestion.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {interMunicipalCorridors.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                onClick={() => loadCorridor(option)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-[11px] font-semibold text-slate-700 transition-colors hover:border-teal-500 hover:text-teal-700"
+              >
+                <TransportTypeIcon
+                  iconKey={option.transportType.icon_key}
+                  className="h-3.5 w-3.5 text-teal-700"
+                />
+                {option.origin.municipality_name} →{' '}
+                {option.destination.municipality_name}
+                <span className="font-normal text-slate-400">
+                  · {option.transportType.type_name}
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <MapPin className="h-3 w-3" aria-hidden="true" />
+            {interMunicipalCorridors.length} inter-municipality corridors are
+            recorded. The Culasi local crossing to Mararison Island is listed on
+            the Transportation page.
+          </p>
+        </section>
+      )}
+
+      <p className="mt-6 flex items-center gap-1.5 text-[11px] text-slate-500">
+        <ShieldCheck className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+        Every result is a recorded dataset entry. Verification dimensions are
+        independent: a verified corridor does not imply a verified fare,
+        schedule or boarding point.
+      </p>
     </div>
   );
 }

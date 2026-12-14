@@ -7,8 +7,10 @@
 | [VALIDATION.md](./VALIDATION.md) | Zod + relational validation rules, severities, how to run them, negative tests |
 | [MIGRATION.md](./MIGRATION.md) | What the v1 → v2 migration changes, its guarantees, and how to roll forward |
 | [DATA_COLLECTION.md](./DATA_COLLECTION.md) | Geographic fieldwork templates and collection rules |
+| [ROUTE_FINDER.md](./ROUTE_FINDER.md) | Phase 3 route matching, transfers, filters and missing-data rules |
 | [known-gaps.md](./known-gaps.md) | Exactly what the dataset does not know yet |
 | [data-collection/](./data-collection/) | CSV templates: municipality coordinates, terminal coordinates, municipalities without terminals |
+| [preview/](./preview/) | Interactive design previews (route finder) |
 
 ## Quick facts (schema v2)
 

@@ -43,6 +43,21 @@ npm run build         # production bundle
 The app validates all datasets at startup. A broken foreign key, duplicate
 identifier or malformed record fails loudly instead of rendering an empty card.
 
+## Route Finder
+
+The Routes page searches recorded corridors between any two of the 18
+municipalities. It shows direct options and two-leg connecting journeys, applies
+transportation-type and verification filters, and labels every missing value
+(`Not recorded`, `No fare record`, `No schedule record`) instead of estimating.
+
+The matcher never mirrors a one-way record. Return trips appear only when a
+corridor is explicitly recorded as bidirectional (none are today), and transfer
+totals are summed only when both fares are verified.
+
+- [Route Finder rules](docs/ROUTE_FINDER.md)
+- [Interactive design preview](docs/preview/route-finder-preview.html)
+- Tests: `src/tests/routeFinder.test.ts` (43 tests)
+
 ## Data model
 
 Datasets live in `src/data/*.json` and follow **schema v2**, which records three
