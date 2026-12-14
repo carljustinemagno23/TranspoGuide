@@ -1,0 +1,42 @@
+[
+  {
+    "source_id": "SRC-LGU-ANTIQUE",
+    "source_name": "Province of Antique Official Geographic & Tourism Reference",
+    "source_type": "Provincial Government Reference",
+    "reference": "Municipalities and primary tourism destinations of the Province of Antique, Region VI (Western Visayas)",
+    "collection_date": "2026-10-15",
+    "verification_date": "2026-11-20"
+  },
+  {
+    "source_id": "SRC-CULASI-TOURISM",
+    "source_name": "Municipality of Culasi Tourism & Port Advisory",
+    "source_type": "Municipal LGU Tourism Office",
+    "reference": "Culasi Seaport / Poblacion jump-off registration guidance for Mararison (Malalison) Island motorbanca transfers",
+    "collection_date": "2026-10-18",
+    "verification_date": "2026-11-22"
+  },
+  {
+    "source_id": "SRC-CALUYA-PORT",
+    "source_name": "Caluya Island Municipality Maritime Access Reference",
+    "source_type": "Municipal & Maritime Access Advisory",
+    "reference": "Sea transport access via Lipata Port (Culasi) and Caluya island ports subject to PCG weather clearance",
+    "collection_date": "2026-10-20",
+    "verification_date": "2026-11-22"
+  },
+  {
+    "source_id": "SRC-LTFRB-R6",
+    "source_name": "LTFRB Region VI & Municipal Tricycle Franchising Guidelines",
+    "source_type": "Regulatory Framework",
+    "reference": "Provincial bus, UV Express van, jeepney corridor frameworks and municipal tricycle-for-hire ordinances (exact fare matrices subject to LGU/LTFRB tariff verification)",
+    "collection_date": "2026-10-22",
+    "verification_date": "2026-11-25"
+  },
+  {
+    "source_id": "SRC-DEMO-ONLY",
+    "source_name": "Interface Demonstration Dataset (Non-Verified Placeholder)",
+    "source_type": "System Interface Demo",
+    "reference": "Clearly separated demonstration records used strictly to showcase schedule/fare table formatting",
+    "collection_date": "2026-12-01",
+    "verification_date": "Pending verification"
+  }
+]

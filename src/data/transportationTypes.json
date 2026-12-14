@@ -1,0 +1,62 @@
+[
+  {
+    "transportation_type_id": "TYPE-JEEPNEY",
+    "type_name": "Jeepneys",
+    "aliases": ["jeepney", "jeepneys", "jeep", "dyip", "puj"],
+    "description": "Public utility jeepneys operating along municipal town-to-town corridors and interior barangay roads, primarily radiating from San Jose de Buenavista and neighboring town centers.",
+    "image": "/src/assets/images/antique_transport_jeepney_1797241560952.jpg",
+    "icon_key": "jeepney",
+    "availability_note": "Operates on designated inter-municipal and interior routes; verify route signage at boarding points.",
+    "verification_status": "Verified"
+  },
+  {
+    "transportation_type_id": "TYPE-BUS",
+    "type_name": "Public Buses",
+    "aliases": ["bus", "buses", "ceres", "coach", "aircon bus", "public bus"],
+    "description": "Provincial public buses (air-conditioned and ordinary units) running along Antique's main north-south coastal highway connecting southern and northern municipalities.",
+    "image": "/src/assets/images/antique_transport_bus_1797241560501.jpg",
+    "icon_key": "bus",
+    "availability_note": "Serves coastal national highway corridors; island and interior mountain towns require transfers.",
+    "verification_status": "Verified"
+  },
+  {
+    "transportation_type_id": "TYPE-TRICYCLE",
+    "type_name": "Tricycles",
+    "aliases": ["tricycle", "tricycles", "trike", "traysikol", "potpot"],
+    "description": "Franchised municipal motorized tricycles providing short-distance point-to-point transport within town poblacions, markets, schools, ports, and nearby barangays.",
+    "image": "/src/assets/images/antique_transport_tricycle_1797241561706.jpg",
+    "icon_key": "tricycle",
+    "availability_note": "Widely present within mainland town centers; fares are regulated by individual municipal ordinances.",
+    "verification_status": "Verified"
+  },
+  {
+    "transportation_type_id": "TYPE-VAN",
+    "type_name": "Passenger Vans",
+    "aliases": ["van", "vans", "uv express", "commuter van", "v-hire", "shuttle"],
+    "description": "Shared passenger commuter vans operating along major provincial highway corridors between San Jose de Buenavista, northern towns such as Culasi and Pandan, and regional hubs.",
+    "image": "/src/assets/images/antique_transport_van_1797241561442.jpg",
+    "icon_key": "van",
+    "availability_note": "Typically departs on fill-up basis from designated van bays and terminals.",
+    "verification_status": "Verified"
+  },
+  {
+    "transportation_type_id": "TYPE-TAXI",
+    "type_name": "Taxis",
+    "aliases": ["taxi", "taxis", "cab", "metered taxi"],
+    "description": "Metered city-style taxis are generally not standard across rural municipalities in Antique Province. Availability in San Jose de Buenavista or tourism points is currently unverified or unavailable.",
+    "image": "",
+    "icon_key": "taxi",
+    "availability_note": "Information unavailable — tricycles and pre-arranged point-to-point vehicles are typically used instead.",
+    "verification_status": "Information unavailable"
+  },
+  {
+    "transportation_type_id": "TYPE-FERRY",
+    "type_name": "Ferries & Water Transport",
+    "aliases": ["ferry", "ferries", "boat", "banca", "motorbanca", "pumpboat", "pump boat", "roro", "barko", "sakayan"],
+    "description": "Motorbancas and passenger sea craft providing coastal island transfers (such as Culasi to Mararison/Malalison Island and Tibiao to Seco Island) and inter-island sea access to Caluya.",
+    "image": "/src/assets/images/antique_malalison_boat_1797241562205.jpg",
+    "icon_key": "ferry",
+    "availability_note": "Strictly weather-dependent and subject to Philippine Coast Guard and municipal tourism port clearance.",
+    "verification_status": "Verified"
+  }
+]

@@ -1,0 +1,539 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Send,
+  Trash2,
+  ThumbsUp,
+  ThumbsDown,
+  X,
+  Globe,
+  MessageSquare,
+  MapPin,
+} from 'lucide-react';
+import {
+  processChatbotQuery,
+  SUGGESTED_QUESTIONS,
+  type ChatbotResponse,
+} from '../services/chatbotEngine';
+import { VerificationLabel } from './VerificationLabel';
+import type { LanguageCode } from '../types/database';
+
+interface ChatMessage {
+  id: string;
+  sender: 'user' | 'bot';
+  text: string;
+  language: LanguageCode;
+  response?: ChatbotResponse;
+  feedback?: 'helpful' | 'not_helpful' | null;
+}
+
+interface ChatbotModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  language: LanguageCode;
+  onChangeLanguage: (lang: LanguageCode) => void;
+  initialPrompt?: string | null;
+  onConsumedInitialPrompt?: () => void;
+}
+
+const LANGUAGE_LABELS: Record<LanguageCode, string> = {
+  en: 'English',
+  fil: 'Filipino',
+  kar: 'Kinaray-a',
+};
+
+const UI_COPY: Record<
+  LanguageCode,
+  {
+    title: string;
+    subtitle: string;
+    placeholder: string;
+    clear: string;
+    suggestedTitle: string;
+    typing: string;
+    welcome: string;
+    helpfulAsk: string;
+    thankFeedback: string;
+    karNotice: string;
+  }
+> = {
+  en: {
+    title: 'Antique Multilingual FAQ Chatbot',
+    subtitle: 'Deterministic rule-based assistant for Antique’s 18 municipalities',
+    placeholder: 'Ask about routes, terminals, buses, jeepneys, or Malalison Island...',
+    clear: 'Clear chat',
+    suggestedTitle: 'Suggested questions',
+    typing: 'Looking up verified records...',
+    welcome:
+      'Welcome! Ask me about traveling across Antique Province’s 18 municipalities, available transportation types, terminals, or tourist jump-off points. If fares or schedules are not yet verified, I will state that clearly.',
+    helpfulAsk: 'Was this helpful?',
+    thankFeedback: 'Thank you for your feedback.',
+    karNotice: '',
+  },
+  fil: {
+    title: 'Antique Multilingual FAQ Chatbot',
+    subtitle: 'Rule-based assistant para sa 18 munisipalidad ng Lalawigan ng Antique',
+    placeholder: 'Magtanong tungkol sa ruta, terminal, bus, jeepney, o Malalison Island...',
+    clear: 'Burahin ang usapan',
+    suggestedTitle: 'Mga mungkahing tanong',
+    typing: 'Sinusuri ang mga beripikadong rekord...',
+    welcome:
+      'Maligayang pagdating! Magtanong tungkol sa pagbiyahe sa 18 munisipalidad ng Antique, mga sasakyan, terminal, at destinasyon. Sasabihin ko nang tapat kung ang pamasahe o iskedyul ay hindi pa beripikado.',
+    helpfulAsk: 'Nakatulong ba ito?',
+    thankFeedback: 'Salamat sa iyong feedback.',
+    karNotice: '',
+  },
+  kar: {
+    title: 'Antique Multilingual FAQ Chatbot',
+    subtitle: 'Rule-based assistant para sa 18 ka munisipalidad kang Probinsya kang Antique',
+    placeholder: 'Mamangkot parti sa ruta, terminal, bus, jeepney, ukon Malalison Island...',
+    clear: 'Limpyuhan ang istorya',
+    suggestedTitle: 'Mga pwede ipamangkot',
+    typing: 'Ginapangita ang beripikado nga impormasyon...',
+    welcome:
+      'Mayad nga pag-abot! Pwede kaw mamangkot parti sa pagbyahe sa 18 ka banwa kang Antique, mga sarakyan, terminal, kag pasyalan. Kon wara pa ma-verify ang plete ukon iskedyul, isugid ko gid nga wara pa ma-verify.',
+    helpfulAsk: 'Nakabulig bala dya?',
+    thankFeedback: 'Salamat sa imo feedback.',
+    karNotice:
+      'Note: Kinaray-a entries are community drafts scheduled for review by a competent local Kinaray-a speaker before formal publication.',
+  },
+};
+
+const STORAGE_KEY = 'antique_transit_chat_history_v1';
+
+export function ChatbotModal({
+  isOpen,
+  onClose,
+  language,
+  onChangeLanguage,
+  initialPrompt,
+  onConsumedInitialPrompt,
+}: ChatbotModalProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [
+      {
+        id: 'welcome-msg',
+        sender: 'bot',
+        text: UI_COPY[language].welcome,
+        language,
+        feedback: null,
+      },
+    ];
+  });
+
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {
+      // ignore storage errors
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        inputRef.current?.focus();
+      }, 60);
+    }
+  }, [isOpen, messages, isTyping]);
+
+  // Update initial welcome message text if conversation only has the welcome message and user switches language
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0].id === 'welcome-msg') {
+        return [
+          {
+            ...prev[0],
+            language,
+            text: UI_COPY[language].welcome,
+          },
+        ];
+      }
+      return prev;
+    });
+  }, [language]);
+
+  const sendMessage = (textToSend: string) => {
+    const trimmed = textToSend.trim();
+    if (!trimmed || isTyping) return;
+
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      sender: 'user',
+      text: trimmed,
+      language,
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    setInput('');
+    setIsTyping(true);
+
+    // Brief deterministic lookup indicator (~320ms)
+    setTimeout(() => {
+      const res = processChatbotQuery(trimmed, language);
+      const botMsg: ChatMessage = {
+        id: res.id,
+        sender: 'bot',
+        text: res.text,
+        language,
+        response: res,
+        feedback: null,
+      };
+      setMessages((prev) => [...prev, botMsg]);
+      setIsTyping(false);
+    }, 320);
+  };
+
+  useEffect(() => {
+    if (isOpen && initialPrompt) {
+      sendMessage(initialPrompt);
+      onConsumedInitialPrompt?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialPrompt]);
+
+  const handleClear = () => {
+    const fresh: ChatMessage = {
+      id: 'welcome-msg',
+      sender: 'bot',
+      text: UI_COPY[language].welcome,
+      language,
+      feedback: null,
+    };
+    setMessages([fresh]);
+    localStorage.removeItem(STORAGE_KEY);
+  };
+
+  const handleFeedback = (msgId: string, val: 'helpful' | 'not_helpful') => {
+    setMessages((prev) =>
+      prev.map((m) => (m.id === msgId ? { ...m, feedback: val } : m))
+    );
+  };
+
+  if (!isOpen) return null;
+
+  const copy = UI_COPY[language];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-0 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="chatbot-modal-title"
+    >
+      <div className="flex h-full w-full flex-col overflow-hidden bg-white shadow-xl sm:h-[88vh] sm:max-w-4xl sm:rounded-2xl sm:border sm:border-slate-200">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-sky-950 px-4 py-3.5 text-white sm:px-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-600 text-white">
+              <MessageSquare className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h2
+                id="chatbot-modal-title"
+                className="truncate font-display text-base font-bold text-white"
+              >
+                {copy.title}
+              </h2>
+              <p className="truncate text-xs text-sky-200">{copy.subtitle}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Language Switcher */}
+            <div
+              className="flex items-center rounded-lg bg-sky-900 p-1"
+              role="group"
+              aria-label="Select chatbot language"
+            >
+              <Globe
+                className="mx-1.5 hidden h-3.5 w-3.5 text-teal-300 sm:block"
+                aria-hidden="true"
+              />
+              {(['en', 'fil', 'kar'] as LanguageCode[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => onChangeLanguage(code)}
+                  className={`cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    language === code
+                      ? 'bg-white text-sky-950 shadow-sm'
+                      : 'text-sky-100 hover:text-white'
+                  }`}
+                >
+                  {LANGUAGE_LABELS[code]}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleClear}
+              title={copy.clear}
+              aria-label={copy.clear}
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-sky-800 px-2.5 text-xs font-medium text-sky-100 hover:bg-sky-900"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{copy.clear}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close chatbot"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-sky-800 text-sky-100 hover:bg-sky-900"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Optional Kinaray-a review notice */}
+        {copy.karNotice && (
+          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 sm:px-6">
+            {copy.karNotice}
+          </div>
+        )}
+
+        {/* Main Body: Chat stream + Suggested Questions */}
+        <div className="flex flex-1 flex-col overflow-hidden lg:flex-row">
+          {/* Chat Messages */}
+          <div className="flex flex-1 flex-col overflow-hidden">
+            <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50 p-4 sm:p-6">
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${
+                    msg.sender === 'user' ? 'items-end' : 'items-start'
+                  }`}
+                >
+                  <div
+                    className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[82%] ${
+                      msg.sender === 'user'
+                        ? 'bg-sky-800 text-white'
+                        : 'border border-slate-200 bg-white text-slate-800'
+                    }`}
+                  >
+                    <p>{msg.text}</p>
+
+                    {/* Structured verified cards */}
+                    {msg.response && msg.response.structuredCards.length > 0 && (
+                      <div className="mt-3 space-y-3 border-t border-slate-100 pt-3">
+                        {msg.response.structuredCards.map((card, idx) => (
+                          <div
+                            key={`${msg.id}-card-${idx}`}
+                            className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                              <span className="font-display text-sm font-semibold text-sky-950">
+                                {card.origin} → {card.destination}
+                              </span>
+                              <VerificationLabel status={card.verificationStatus} />
+                            </div>
+                            <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              <div>
+                                <dt className="font-medium text-slate-500">
+                                  Transportation type
+                                </dt>
+                                <dd className="text-slate-900 font-medium">
+                                  {card.transportationType}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="font-medium text-slate-500">Fare</dt>
+                                <dd className="text-slate-900">{card.fareText}</dd>
+                              </div>
+                              <div className="sm:col-span-2">
+                                <dt className="font-medium text-slate-500">
+                                  Route description
+                                </dt>
+                                <dd className="text-slate-800">
+                                  {card.routeDescription}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="font-medium text-slate-500">
+                                  Boarding point
+                                </dt>
+                                <dd className="text-slate-800">{card.boardingPoint}</dd>
+                              </div>
+                              <div>
+                                <dt className="font-medium text-slate-500">
+                                  Drop-off point
+                                </dt>
+                                <dd className="text-slate-800">{card.dropoffPoint}</dd>
+                              </div>
+                              <div className="sm:col-span-2">
+                                <dt className="font-medium text-slate-500">Schedule</dt>
+                                <dd className="text-slate-800">{card.scheduleText}</dd>
+                              </div>
+                            </dl>
+                            <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-200 pt-2 text-[11px] text-slate-500">
+                              <span>Source: {card.sourceName}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono tabular-nums">
+                                Last verified: {card.lastVerifiedDate}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Terminals when applicable */}
+                    {msg.response && msg.response.terminals.length > 0 && (
+                      <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                        {msg.response.terminals.map((term) => (
+                          <div
+                            key={term.terminal_id}
+                            className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-sky-950">
+                                <MapPin
+                                  className="h-3.5 w-3.5 text-emerald-700 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                {term.terminal_name}
+                              </span>
+                              <VerificationLabel status={term.verification_status} />
+                            </div>
+                            <p className="mt-1 text-slate-700">
+                              {term.address_or_location}
+                            </p>
+                            <p className="mt-1 text-slate-500">
+                              Contact: {term.contact_information}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Source & Metadata Footer for Bot Responses */}
+                    {msg.response && (
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <VerificationLabel status={msg.response.verificationStatus} />
+                          <span aria-hidden="true">·</span>
+                          <span>{msg.response.sourceNote}</span>
+                        </div>
+
+                        {/* Feedback buttons */}
+                        <div className="flex items-center gap-2">
+                          {msg.feedback ? (
+                            <span className="text-emerald-700 font-medium">
+                              {copy.thankFeedback}
+                            </span>
+                          ) : (
+                            <>
+                              <span>{copy.helpfulAsk}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleFeedback(msg.id, 'helpful')}
+                                aria-label="Mark response helpful"
+                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+                              >
+                                <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleFeedback(msg.id, 'not_helpful')}
+                                aria-label="Mark response not helpful"
+                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                              >
+                                <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {isTyping && (
+                <div className="flex items-start">
+                  <div className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-500">
+                    {copy.typing}
+                  </div>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input Form */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendMessage(input);
+              }}
+              className="flex items-center gap-2 border-t border-slate-200 bg-white p-3 sm:px-6 sm:py-4"
+            >
+              <label htmlFor="chatbot-input" className="sr-only">
+                {copy.placeholder}
+              </label>
+              <input
+                ref={inputRef}
+                id="chatbot-input"
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={copy.placeholder}
+                className="h-11 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isTyping}
+                aria-label="Send message"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Send</span>
+              </button>
+            </form>
+          </div>
+
+          {/* Suggested Questions Sidebar */}
+          <aside className="max-h-48 shrink-0 overflow-y-auto border-t border-slate-200 bg-white p-4 lg:max-h-none lg:w-72 lg:border-t-0 lg:border-l">
+            <h3 className="font-display text-xs font-semibold tracking-wide text-slate-500">
+              {copy.suggestedTitle}
+            </h3>
+            <div className="mt-3 flex flex-row gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-x-visible">
+              {SUGGESTED_QUESTIONS.map((sq) => {
+                const label = sq[language];
+                return (
+                  <button
+                    key={sq.id}
+                    type="button"
+                    onClick={() => sendMessage(label)}
+                    className="shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:border-teal-500 hover:bg-teal-50 hover:text-sky-950 lg:shrink"
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

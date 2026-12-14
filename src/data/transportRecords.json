@@ -1,0 +1,522 @@
+{
+  "operators": [
+    {
+      "operator_id": "OP-PROV-BUS",
+      "operator_name": "Provincial Coastal Highway Bus Operators (Antique Corridor)",
+      "transportation_type_id": "TYPE-BUS",
+      "contact_information": "Confirm dispatch details at San Jose de Buenavista terminal",
+      "verification_status": "Verified"
+    },
+    {
+      "operator_id": "OP-VAN-NORTH",
+      "operator_name": "Northern Antique UV / Commuter Van Cooperatives",
+      "transportation_type_id": "TYPE-VAN",
+      "contact_information": "Information unavailable — inquire at designated van bays",
+      "verification_status": "Pending verification"
+    },
+    {
+      "operator_id": "OP-JEEP-LOCAL",
+      "operator_name": "Antique Inter-Municipal Jeepney Associations",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "contact_information": "Information unavailable — inquire at municipal public market loading areas",
+      "verification_status": "Pending verification"
+    },
+    {
+      "operator_id": "OP-TRIKE-MUN",
+      "operator_name": "Municipal Franchised Tricycle Operators & Drivers Associations (TODA)",
+      "transportation_type_id": "TYPE-TRICYCLE",
+      "contact_information": "Regulated by respective Municipal Local Government Units",
+      "verification_status": "Verified"
+    },
+    {
+      "operator_id": "OP-CULASI-BOAT",
+      "operator_name": "Culasi Municipal Tourism & Registered Boatmen Association",
+      "transportation_type_id": "TYPE-FERRY",
+      "contact_information": "Register in person at Culasi Tourism Assistance Desk / Seaport",
+      "verification_status": "Verified"
+    },
+    {
+      "operator_id": "OP-CALUYA-SEA",
+      "operator_name": "Caluya-Lipata Passenger Sea Craft Operators",
+      "transportation_type_id": "TYPE-FERRY",
+      "contact_information": "Subject to Lipata Port & Philippine Coast Guard clearance",
+      "verification_status": "Pending verification"
+    },
+    {
+      "operator_id": "OP-DEMO-01",
+      "operator_name": "[Sample Demo] Sample Coastal Shuttle Cooperative",
+      "transportation_type_id": "TYPE-VAN",
+      "contact_information": "Sample demonstration entry only — not an active operator contact",
+      "verification_status": "Pending verification",
+      "is_sample_demo": true
+    }
+  ],
+  "routes": [
+    {
+      "route_id": "RTE-SJB-CUL-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-06",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Northbound provincial national coastal highway corridor passing through Belison, Patnongon, Bugasong, Laua-an, Barbaza, and Tibiao toward Culasi.",
+      "boarding_location": "San Jose de Buenavista bus terminal / highway loading area (exact bay subject to operator verification)",
+      "dropoff_location": "Culasi Poblacion highway stop / terminal area",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-CUL-VAN",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-06",
+      "transportation_type_id": "TYPE-VAN",
+      "operator_id": "OP-VAN-NORTH",
+      "route_description": "Northbound commuter van corridor along the Antique national highway serving passengers bound for northern municipalities including Culasi.",
+      "boarding_location": "San Jose de Buenavista designated commuter van bay (exact stall pending verification)",
+      "dropoff_location": "Culasi Poblacion town center",
+      "availability_status": "Pending verification",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-SIB-JEEP",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-15",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "operator_id": "OP-JEEP-LOCAL",
+      "route_description": "Short inland inter-municipal road corridor linking San Jose de Buenavista directly east to Sibalom Poblacion and university area.",
+      "boarding_location": "San Jose de Buenavista public market / Sibalom-bound jeepney loading zone",
+      "dropoff_location": "Sibalom Public Market / Poblacion center",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-SIB-TRIKE",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-15",
+      "transportation_type_id": "TYPE-TRICYCLE",
+      "operator_id": "OP-TRIKE-MUN",
+      "route_description": "Adjacent municipal boundary tricycle access available near town borders; long cross-town trips are typically served by jeepneys.",
+      "boarding_location": "San Jose / Sibalom boundary loading zones",
+      "dropoff_location": "Sibalom Poblacion (confirm boundary rules with driver)",
+      "availability_status": "Pending verification",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-PAN-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-10",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Long-distance northbound provincial bus corridor traveling the entire central and northern coastal highway from San Jose de Buenavista to Pandan.",
+      "boarding_location": "San Jose de Buenavista bus terminal / highway stop",
+      "dropoff_location": "Pandan Poblacion / public market highway stop",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-TIB-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-16",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Northbound coastal highway bus corridor serving Tibiao along the route between Barbaza and Culasi.",
+      "boarding_location": "San Jose de Buenavista bus terminal / highway stop",
+      "dropoff_location": "Tibiao Poblacion highway stop (connect via tricycle for interior waterfalls/kawa baths)",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "route_id": "RTE-SJB-HAM-JEEP",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-07",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "operator_id": "OP-JEEP-LOCAL",
+      "route_description": "Southbound coastal highway corridor linking San Jose de Buenavista to neighboring Hamtic via Malandog.",
+      "boarding_location": "San Jose de Buenavista southbound jeepney loading area",
+      "dropoff_location": "Hamtic Poblacion / highway stops",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-ANI-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-01",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Southbound coastal highway corridor passing Hamtic and Tobias Fornier toward Anini-y and Sira-an coastal area.",
+      "boarding_location": "San Jose de Buenavista southbound bus stop / terminal",
+      "dropoff_location": "Anini-y Poblacion / Sira-an highway stop",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "route_id": "RTE-SJB-TOF-JEEP",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-17",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "operator_id": "OP-JEEP-LOCAL",
+      "route_description": "Southbound municipal corridor traveling through Hamtic to Tobias Fornier (Dao).",
+      "boarding_location": "San Jose de Buenavista southbound loading zone",
+      "dropoff_location": "Tobias Fornier Poblacion / Public Market",
+      "availability_status": "Pending verification",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-BEL-JEEP",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-03",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "operator_id": "OP-JEEP-LOCAL",
+      "route_description": "Immediate northbound highway corridor connecting San Jose de Buenavista to neighboring Belison.",
+      "boarding_location": "San Jose de Buenavista northbound jeepney loading zone",
+      "dropoff_location": "Belison Poblacion / highway plaza",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-PAT-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-11",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Northbound coastal highway route via Belison to Patnongon.",
+      "boarding_location": "San Jose de Buenavista bus loading point",
+      "dropoff_location": "Patnongon Poblacion highway stop",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-BUG-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-04",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Northbound national highway corridor through Belison and Patnongon to Bugasong.",
+      "boarding_location": "San Jose de Buenavista bus terminal / stop",
+      "dropoff_location": "Bugasong Poblacion / highway junction",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-LAU-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-08",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Northbound coastal highway corridor passing Bugasong into Laua-an.",
+      "boarding_location": "San Jose de Buenavista bus terminal / stop",
+      "dropoff_location": "Laua-an Poblacion highway stop",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-BAR-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-02",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Northbound coastal highway corridor through Bugasong and Laua-an to Barbaza.",
+      "boarding_location": "San Jose de Buenavista bus terminal / stop",
+      "dropoff_location": "Barbaza Poblacion highway stop",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-SEB-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-14",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Northbound coastal highway route continuing past Culasi into Sebaste.",
+      "boarding_location": "San Jose de Buenavista bus terminal / stop",
+      "dropoff_location": "Sebaste Poblacion highway stop",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "route_id": "RTE-SJB-LIB-BUS",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-09",
+      "transportation_type_id": "TYPE-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "route_description": "Northern coastal corridor extending past Pandan to Libertad (northernmost mainland Antique town); verify direct vs transfer trips at Pandan/San Jose.",
+      "boarding_location": "San Jose de Buenavista bus stop or transfer at Pandan",
+      "dropoff_location": "Libertad Poblacion highway stop",
+      "availability_status": "Pending verification",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "route_id": "RTE-SIB-SNR-JEEP",
+      "origin_municipality_id": "MUN-15",
+      "destination_municipality_id": "MUN-13",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "operator_id": "OP-JEEP-LOCAL",
+      "route_description": "Inland provincial road ascending from Sibalom town center toward San Remigio Poblacion and upland barangay corridors.",
+      "boarding_location": "Sibalom Public Market / San Remigio-bound loading bay",
+      "dropoff_location": "San Remigio Poblacion (further upland barangays such as Aningalan require local arrangement/transfer)",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Verified",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "route_id": "RTE-BUG-VAL-JEEP",
+      "origin_municipality_id": "MUN-04",
+      "destination_municipality_id": "MUN-18",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "operator_id": "OP-JEEP-LOCAL",
+      "route_description": "Inland junction road turning east from Bugasong highway toward Valderrama Poblacion.",
+      "boarding_location": "Bugasong Public Market / Valderrama junction",
+      "dropoff_location": "Valderrama Poblacion",
+      "availability_status": "Pending verification",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "route_id": "RTE-CUL-MAL-FERRY",
+      "origin_municipality_id": "MUN-06",
+      "destination_municipality_id": "MUN-06",
+      "transportation_type_id": "TYPE-FERRY",
+      "operator_id": "OP-CULASI-BOAT",
+      "route_description": "Short coastal motorbanca sea crossing from Culasi mainland shoreline / tourism registration area to Barangay Mararison (Malalison Island), Culasi.",
+      "boarding_location": "Culasi Tourism Assistance Center / Shoreline Jump-Off Point",
+      "dropoff_location": "Mararison (Malalison) Island shoreline landing",
+      "availability_status": "Seasonal / Weather-dependent",
+      "verification_status": "Verified",
+      "source_id": "SRC-CULASI-TOURISM"
+    },
+    {
+      "route_id": "RTE-CUL-CAL-FERRY",
+      "origin_municipality_id": "MUN-06",
+      "destination_municipality_id": "MUN-05",
+      "transportation_type_id": "TYPE-FERRY",
+      "operator_id": "OP-CALUYA-SEA",
+      "route_description": "Inter-island maritime route departing Lipata Port in Culasi toward Caluya Island Municipality, subject to Philippine Coast Guard sea condition advisories.",
+      "boarding_location": "Lipata Port, Culasi, Antique",
+      "dropoff_location": "Caluya Island port / designated landing",
+      "availability_status": "Seasonal / Weather-dependent",
+      "verification_status": "Verified",
+      "source_id": "SRC-CALUYA-PORT"
+    },
+    {
+      "route_id": "RTE-PAN-LIB-VAN",
+      "origin_municipality_id": "MUN-10",
+      "destination_municipality_id": "MUN-09",
+      "transportation_type_id": "TYPE-VAN",
+      "operator_id": "OP-VAN-NORTH",
+      "route_description": "Northern coastal connector along the Pandan–Libertad highway corridor.",
+      "boarding_location": "Pandan highway / public market loading area",
+      "dropoff_location": "Libertad Poblacion",
+      "availability_status": "Pending verification",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "route_id": "RTE-DEMO-01",
+      "origin_municipality_id": "MUN-12",
+      "destination_municipality_id": "MUN-16",
+      "transportation_type_id": "TYPE-VAN",
+      "operator_id": "OP-DEMO-01",
+      "route_description": "[Sample Demonstration Record] Illustrates how an operator-verified commuter van route entry appears once tariff and dispatch times are formally validated.",
+      "boarding_location": "[Sample Demo] San Jose Central Bay",
+      "dropoff_location": "[Sample Demo] Tibiao Municipal Plaza",
+      "availability_status": "Pending verification",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-DEMO-ONLY",
+      "is_sample_demo": true
+    }
+  ],
+  "schedules": [
+    {
+      "schedule_id": "SCH-SJB-CUL-BUS",
+      "route_id": "RTE-SJB-CUL-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "departure_time": "Not yet verified (daytime coastal trips operate periodically; confirm exact dispatch at terminal)",
+      "operating_days": "Daily (subject to operator dispatch)",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Pending verification"
+    },
+    {
+      "schedule_id": "SCH-SJB-CUL-VAN",
+      "route_id": "RTE-SJB-CUL-VAN",
+      "operator_id": "OP-VAN-NORTH",
+      "departure_time": "Information unavailable (van trips typically depart upon passenger fill-up)",
+      "operating_days": "Pending verification",
+      "availability_status": "Pending verification",
+      "verification_status": "Information unavailable"
+    },
+    {
+      "schedule_id": "SCH-SJB-SIB-JEEP",
+      "route_id": "RTE-SJB-SIB-JEEP",
+      "operator_id": "OP-JEEP-LOCAL",
+      "departure_time": "Not yet verified (regular daytime intervals; confirm at market loading zone)",
+      "operating_days": "Monday to Sunday (reduced late evening service)",
+      "availability_status": "Operational (Reported)",
+      "verification_status": "Pending verification"
+    },
+    {
+      "schedule_id": "SCH-CUL-MAL-FERRY",
+      "route_id": "RTE-CUL-MAL-FERRY",
+      "operator_id": "OP-CULASI-BOAT",
+      "departure_time": "Daytime departures upon registration and Coast Guard sea-weather clearance",
+      "operating_days": "Daily (weather permitting)",
+      "availability_status": "Seasonal / Weather-dependent",
+      "verification_status": "Verified"
+    },
+    {
+      "schedule_id": "SCH-CUL-CAL-FERRY",
+      "route_id": "RTE-CUL-CAL-FERRY",
+      "operator_id": "OP-CALUYA-SEA",
+      "departure_time": "Not yet verified — confirm sailing schedule directly with Lipata Port & Coast Guard",
+      "operating_days": "Weather-dependent / designated sailing days",
+      "availability_status": "Seasonal / Weather-dependent",
+      "verification_status": "Pending verification"
+    },
+    {
+      "schedule_id": "SCH-DEMO-01",
+      "route_id": "RTE-DEMO-01",
+      "operator_id": "OP-DEMO-01",
+      "departure_time": "[Sample Demo] 06:30 AM, 09:00 AM, 01:30 PM",
+      "operating_days": "[Sample Demo] Monday–Saturday",
+      "availability_status": "Pending verification",
+      "verification_status": "Pending verification",
+      "is_sample_demo": true
+    }
+  ],
+  "fares": [
+    {
+      "fare_id": "FARE-SJB-CUL-BUS",
+      "route_id": "RTE-SJB-CUL-BUS",
+      "operator_id": "OP-PROV-BUS",
+      "fare_amount": "Not yet verified (varies by air-conditioned vs ordinary unit and LTFRB tariff)",
+      "fare_type": "Regular / Student / Senior / PWD discount under LTFRB guidelines",
+      "effective_date": "Pending verification",
+      "verification_status": "Pending verification"
+    },
+    {
+      "fare_id": "FARE-SJB-SIB-JEEP",
+      "route_id": "RTE-SJB-SIB-JEEP",
+      "operator_id": "OP-JEEP-LOCAL",
+      "fare_amount": "Not yet verified (confirm current approved PUJ fare matrix at boarding point)",
+      "fare_type": "Standard PUJ distance fare",
+      "effective_date": "Pending verification",
+      "verification_status": "Pending verification"
+    },
+    {
+      "fare_id": "FARE-CUL-MAL-FERRY",
+      "route_id": "RTE-CUL-MAL-FERRY",
+      "operator_id": "OP-CULASI-BOAT",
+      "fare_amount": "Not yet verified (chartered/shared boat rates and environmental fees posted at Culasi Tourism Desk)",
+      "fare_type": "Tourism motorbanca rate + municipal environmental fee",
+      "effective_date": "Pending verification",
+      "verification_status": "Pending verification"
+    },
+    {
+      "fare_id": "FARE-DEMO-01",
+      "route_id": "RTE-DEMO-01",
+      "operator_id": "OP-DEMO-01",
+      "fare_amount": "[Sample Demo] PHP 120.00 (Illustrative interface sample only)",
+      "fare_type": "[Sample Demo] Point-to-point passenger van fare",
+      "effective_date": "Sample Only",
+      "verification_status": "Pending verification",
+      "is_sample_demo": true
+    }
+  ],
+  "terminals": [
+    {
+      "terminal_id": "TRM-SJB-MAIN",
+      "terminal_name": "San Jose de Buenavista Provincial Bus & Public Market Transport Hub",
+      "municipality_id": "MUN-12",
+      "address_or_location": "San Jose de Buenavista Poblacion / Trade Town & highway transit corridors (exact bay assignments subject to local verification)",
+      "transportation_type_id": "TYPE-BUS",
+      "contact_information": "Inquire at Municipal Public Market / Provincial Tourism Desk",
+      "verification_status": "Verified",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "terminal_id": "TRM-SJB-JEEP",
+      "terminal_name": "San Jose de Buenavista Public Market Jeepney Loading Area",
+      "municipality_id": "MUN-12",
+      "address_or_location": "Adjacent to San Jose de Buenavista Public Market for Sibalom, Hamtic, and Belison corridors",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "contact_information": "Information unavailable",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LTFRB-R6"
+    },
+    {
+      "terminal_id": "TRM-CUL-PORT",
+      "terminal_name": "Culasi Shoreline & Mararison Tourism Jump-Off Point",
+      "municipality_id": "MUN-06",
+      "address_or_location": "Culasi Poblacion beachfront / Municipal Tourism Assistance Desk",
+      "transportation_type_id": "TYPE-FERRY",
+      "contact_information": "Culasi Municipal Tourism Office (in-person registration)",
+      "verification_status": "Verified",
+      "source_id": "SRC-CULASI-TOURISM"
+    },
+    {
+      "terminal_id": "TRM-CUL-LIPATA",
+      "terminal_name": "Lipata Port (Culasi)",
+      "municipality_id": "MUN-06",
+      "address_or_location": "Barangay Lipata, Culasi, Antique (sea gateway for Caluya boats)",
+      "transportation_type_id": "TYPE-FERRY",
+      "contact_information": "Confirm sailing clearance with local port & Coast Guard desk",
+      "verification_status": "Verified",
+      "source_id": "SRC-CALUYA-PORT"
+    },
+    {
+      "terminal_id": "TRM-SIB-MKT",
+      "terminal_name": "Sibalom Public Market Loading Zone",
+      "municipality_id": "MUN-15",
+      "address_or_location": "Sibalom Poblacion Public Market area (jeepneys toward San Jose and San Remigio)",
+      "transportation_type_id": "TYPE-JEEPNEY",
+      "contact_information": "Information unavailable",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "terminal_id": "TRM-PAN-HUB",
+      "terminal_name": "Pandan Poblacion Highway & Market Stop",
+      "municipality_id": "MUN-10",
+      "address_or_location": "National Highway near Pandan Public Market (tricycle transfers to Malumpati Cold Spring)",
+      "transportation_type_id": "TYPE-BUS",
+      "contact_information": "Pandan Municipal Tourism Office",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "terminal_id": "TRM-TIB-STOP",
+      "terminal_name": "Tibiao Poblacion Highway Stop",
+      "municipality_id": "MUN-16",
+      "address_or_location": "National Highway, Tibiao Poblacion (connect via local tricycle for Bugtong Bato / Kawa baths)",
+      "transportation_type_id": "TYPE-TRICYCLE",
+      "contact_information": "Tibiao Municipal Tourism Desk",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-LGU-ANTIQUE"
+    },
+    {
+      "terminal_id": "TRM-DEMO-01",
+      "terminal_name": "[Sample Demo] Sample Municipal Integrated Bay",
+      "municipality_id": "MUN-12",
+      "address_or_location": "[Sample Demo] Illustrative terminal location record only",
+      "transportation_type_id": "TYPE-VAN",
+      "contact_information": "Sample demonstration entry only",
+      "verification_status": "Pending verification",
+      "source_id": "SRC-DEMO-ONLY",
+      "is_sample_demo": true
+    }
+  ]
+}

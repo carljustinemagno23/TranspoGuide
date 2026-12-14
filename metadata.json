@@ -1,0 +1,8 @@
+{
+  "name": "Antique Transportation Guide – Multilingual FAQ Chatbot",
+  "description": "Multilingual transportation directory and deterministic rule-based FAQ chatbot covering the 18 municipalities of Antique Province, Philippines in English, Filipino, and Kinaray-a.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
