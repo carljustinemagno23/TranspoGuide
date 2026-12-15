@@ -29,6 +29,7 @@ import {
 import { RouteOptionCard } from '../components/route-finder/RouteOptionCard';
 import { TransferJourneyCard } from '../components/route-finder/TransferJourneyCard';
 import { TransportTypeIcon } from '../components/route-finder/TransportTypeIcon';
+import { routeQueryFromSearch, routeQueryToSearch } from '../services/routeUrlState';
 
 interface RoutesPageProps {
   onOpenChatbotWithQuestion: (question: string) => void;
@@ -168,10 +169,17 @@ function FiltersPanel({
 }
 
 export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
-  const [originId, setOriginId] = useState('');
-  const [destinationId, setDestinationId] = useState('');
-  const [transportationTypeId, setTransportationTypeId] = useState('all');
-  const [filters, setFilters] = useState<RouteSearchFilters>(DEFAULT_FILTERS);
+  const [initialQuery] = useState<RouteSearchQuery | null>(() =>
+    routeQueryFromSearch(window.location.search)
+  );
+  const [originId, setOriginId] = useState(initialQuery?.originId ?? '');
+  const [destinationId, setDestinationId] = useState(initialQuery?.destinationId ?? '');
+  const [transportationTypeId, setTransportationTypeId] = useState(
+    initialQuery?.transportationTypeId ?? 'all'
+  );
+  const [filters, setFilters] = useState<RouteSearchFilters>(
+    initialQuery?.filters ?? DEFAULT_FILTERS
+  );
 
   const [phase, setPhase] = useState<SearchPhase>('idle');
   const [result, setResult] = useState<RouteSearchResult | null>(null);
@@ -248,6 +256,17 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
         setResult(outcome.result);
         setSubmittedQuery(query);
         setPhase('ready');
+        const nextSearch = routeQueryToSearch(query);
+        if (window.location.search !== nextSearch) {
+          const url = `${window.location.pathname}${nextSearch}`;
+          const isInitialHydration =
+            initialQuery !== null && queriesEqual(query, initialQuery) && submittedQuery === null;
+          if (isInitialHydration) {
+            window.history.replaceState({ routeQuery: query }, '', url);
+          } else {
+            window.history.pushState({ routeQuery: query }, '', url);
+          }
+        }
         window.requestAnimationFrame(() => resultsRef.current?.focus());
       } catch {
         setFatalError(
@@ -259,6 +278,50 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
   };
 
   const handleSearch = () => executeSearch(draftQuery);
+
+  const executeSearchRef = useRef(executeSearch);
+  executeSearchRef.current = executeSearch;
+
+  useEffect(() => {
+    if (initialQuery && initialQuery.originId && initialQuery.destinationId) {
+      executeSearchRef.current(initialQuery);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const query = routeQueryFromSearch(window.location.search);
+      if (!query) {
+        if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+        setOriginId('');
+        setDestinationId('');
+        setTransportationTypeId('all');
+        setFilters(DEFAULT_FILTERS);
+        setErrors([]);
+        setFatalError(null);
+        setResult(null);
+        setSubmittedQuery(null);
+        setPhase('idle');
+        return;
+      }
+      setOriginId(query.originId);
+      setDestinationId(query.destinationId);
+      setTransportationTypeId(query.transportationTypeId);
+      setFilters(query.filters);
+      if (query.originId && query.destinationId) {
+        executeSearchRef.current(query);
+      } else {
+        setErrors([]);
+        setResult(null);
+        setSubmittedQuery(null);
+        setPhase('idle');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSwap = () => {
     setOriginId(destinationId);
@@ -276,6 +339,9 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
     setResult(null);
     setSubmittedQuery(null);
     setPhase('idle');
+    if (window.location.search) {
+      window.history.pushState({}, '', window.location.pathname);
+    }
   };
 
   const clearFiltersAndSearch = () => {
