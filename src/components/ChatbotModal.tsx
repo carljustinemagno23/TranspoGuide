@@ -18,6 +18,10 @@ import {
   type StructuredChatbotCard,
 } from '../services/chatbotEngine';
 import { template } from '../services/chatbot/responses';
+import {
+  trimChatHistory,
+  type ChatbotJourneyContext,
+} from '../services/chatbot/conversation';
 import { VerificationLabel } from './VerificationLabel';
 import { VerificationBadges } from './VerificationBadges';
 import type { LanguageCode } from '../types/database';
@@ -28,6 +32,8 @@ interface ChatMessage {
   sender: 'user' | 'bot';
   text: string;
   language: LanguageCode;
+  /** ISO timestamp shown under the bubble. Older saved messages may lack it. */
+  timestamp?: string;
   response?: ChatbotResponse;
   feedback?: 'helpful' | 'not_helpful' | null;
 }
@@ -244,6 +250,56 @@ const UI_COPY: Record<LanguageCode, UiCopy> = {
 
 const STORAGE_KEY = 'antique_transit_chat_history_v1';
 
+function formatMessageTime(
+  iso: string | undefined,
+  language: LanguageCode
+): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleTimeString(language === 'en' ? 'en-PH' : 'fil-PH', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function loadSavedChat(language: LanguageCode): {
+  messages: ChatMessage[];
+  context: ChatbotJourneyContext | null;
+} {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved) as ChatMessage[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const messages = trimChatHistory(parsed);
+        const lastWithResponse = [...messages]
+          .reverse()
+          .find((message) => message.sender === 'bot' && message.response);
+        return {
+          messages,
+          context: lastWithResponse?.response?.context ?? null,
+        };
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return {
+    messages: [
+      {
+        id: 'welcome-msg',
+        sender: 'bot',
+        text: UI_COPY[language].welcome,
+        language,
+        feedback: null,
+        timestamp: new Date().toISOString(),
+      },
+    ],
+    context: null,
+  };
+}
+
 const CHIP_TONES: Record<FareInfoStatus | ScheduleInfoStatus, string> = {
   verified: 'border-emerald-200 bg-emerald-50 text-emerald-800',
   pending: 'border-amber-200 bg-amber-50 text-amber-900',
@@ -369,28 +425,10 @@ export function ChatbotModal({
   initialPrompt,
   onConsumedInitialPrompt,
 }: ChatbotModalProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as ChatMessage[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return [
-      {
-        id: 'welcome-msg',
-        sender: 'bot',
-        text: UI_COPY[language].welcome,
-        language,
-        feedback: null,
-      },
-    ];
-  });
+  const [initialChat] = useState(() => loadSavedChat(language));
+  const [messages, setMessages] = useState<ChatMessage[]>(initialChat.messages);
+  const [journeyContext, setJourneyContext] =
+    useState<ChatbotJourneyContext | null>(initialChat.context);
 
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -399,7 +437,7 @@ export function ChatbotModal({
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trimChatHistory(messages)));
     } catch {
       // ignore storage errors
     }
@@ -441,24 +479,27 @@ export function ChatbotModal({
       sender: 'user',
       text: trimmed,
       language,
+      timestamp: new Date().toISOString(),
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages((prev) => trimChatHistory([...prev, userMsg]));
     setInput('');
     setIsTyping(true);
 
     // Brief deterministic lookup indicator (~320ms)
     setTimeout(() => {
-      const res = processChatbotQuery(trimmed, language);
+      const res = processChatbotQuery(trimmed, language, journeyContext);
       const botMsg: ChatMessage = {
         id: res.id,
         sender: 'bot',
         text: res.text,
         language,
+        timestamp: new Date().toISOString(),
         response: res,
         feedback: null,
       };
-      setMessages((prev) => [...prev, botMsg]);
+      setJourneyContext(res.context ?? null);
+      setMessages((prev) => trimChatHistory([...prev, botMsg]));
       setIsTyping(false);
     }, 320);
   };
@@ -478,8 +519,10 @@ export function ChatbotModal({
       text: UI_COPY[language].welcome,
       language,
       feedback: null,
+      timestamp: new Date().toISOString(),
     };
     setMessages([fresh]);
+    setJourneyContext(null);
     localStorage.removeItem(STORAGE_KEY);
     inputRef.current?.focus();
   };
@@ -602,6 +645,7 @@ export function ChatbotModal({
                   msg.response &&
                   msg.response.detectedLanguage !== msg.response.language &&
                   msg.response.detectedLanguage !== language;
+                const messageTime = formatMessageTime(msg.timestamp, msg.language);
 
                 return (
                   <div
@@ -618,6 +662,15 @@ export function ChatbotModal({
                       }`}
                     >
                       <p className="whitespace-pre-line">{msg.text}</p>
+                      {messageTime && (
+                        <p
+                          className={`mt-1 text-[10px] tabular-nums ${
+                            msg.sender === 'user' ? 'text-sky-200' : 'text-slate-400'
+                          }`}
+                        >
+                          {messageTime}
+                        </p>
+                      )}
 
                       {/* Language detection note */}
                       {msg.response && showLanguageNote && (

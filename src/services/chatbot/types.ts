@@ -14,6 +14,7 @@ import type {
   FareInfoStatus,
   ScheduleInfoStatus,
 } from '../routeFinderService';
+import type { ChatbotJourneyContext } from './conversation';
 
 export type AnswerKind =
   | 'database'
@@ -61,6 +62,8 @@ export interface ChatbotEngineMeta {
 }
 
 export interface ChatbotResponse {
+  /** Journey context after this answer; null when there is no active journey. */
+  context?: ChatbotJourneyContext | null;
   id: string;
   language: LanguageCode;
   intent: ChatbotIntent | 'fallback';
