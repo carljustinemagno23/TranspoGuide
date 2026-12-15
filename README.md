@@ -30,3 +30,62 @@ output directory, Node version, SPA fallback, and cache headers.
 3. **Deploy** — every push to `main` redeploys automatically
 
 Build locally to verify before pushing: `npm run build` (output in `dist/`).
+
+## Checks
+
+```bash
+npm run lint          # TypeScript (strict)
+npm run validate:data # Zod + relational validation of every dataset
+npm test              # automated data, verification and chatbot tests
+npm run build         # production bundle
+```
+
+The app validates all datasets at startup. A broken foreign key, duplicate
+identifier or malformed record fails loudly instead of rendering an empty card.
+
+## Route Finder
+
+The Routes page searches recorded corridors between any two of the 18
+municipalities. It shows direct options and two-leg connecting journeys, applies
+transportation-type and verification filters, and labels every missing value
+(`Not recorded`, `No fare record`, `No schedule record`) instead of estimating.
+
+The matcher never mirrors a one-way record. Return trips appear only when a
+corridor is explicitly recorded as bidirectional (none are today), and transfer
+totals are summed only when both fares are verified.
+
+- [Route Finder rules](docs/ROUTE_FINDER.md)
+- [Interactive design preview](docs/preview/route-finder-preview.html)
+- Tests: `src/tests/routeFinder.test.ts` (43 tests)
+
+## Chatbot
+
+The chatbot answers route, fare, schedule, vehicle-type, terminal, boarding,
+destination, travel-time, alternative-route and general questions in English,
+Filipino and Kinaray-a. It is a deterministic rule-based engine: predefined
+intents, a keyword/synonym dictionary, typo-tolerant phrase matching,
+predefined multilingual templates and the same Route Finder data layer as the
+Routes page. It never calls an LLM or external AI service, and it explicitly
+labels unverified or missing records instead of inventing routes, fares or
+times. Kinaray-a responses are community drafts awaiting native-speaker review.
+
+- [Chatbot rules, intent catalog and testing report](docs/CHATBOT.md)
+- Tests: `src/tests/phase4Chatbot.test.ts` (46 tests)
+
+## Data model
+
+Datasets live in `src/data/*.json` and follow **schema v2**, which records three
+independent verification dimensions (corridor, operational, tariff) instead of a
+single "Verified" badge. See:
+
+- [Schema v2](docs/SCHEMA_V2.md)
+- [Verification rules](docs/VERIFICATION.md)
+- [Validation](docs/VALIDATION.md)
+- [Migration process](docs/MIGRATION.md)
+- [Geographic data collection](docs/DATA_COLLECTION.md)
+- [Known gaps](docs/known-gaps.md)
+
+No transportation fact, coordinate or contact detail in this repository is
+invented. Unknown values are `null` and are tracked in
+`docs/known-gaps.md`.
+

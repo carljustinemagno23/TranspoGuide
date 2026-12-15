@@ -15,6 +15,7 @@ import {
 } from '../services/databaseService';
 import { normalizeText } from '../services/chatbotEngine';
 import { MunicipalityArtwork } from '../components/MunicipalityArtwork';
+import { VerificationBadges } from '../components/VerificationBadges';
 import { VerificationLabel } from '../components/VerificationLabel';
 import type { LanguageCode, Municipality } from '../types/database';
 
@@ -139,6 +140,13 @@ export function MunicipalitiesPage({
               {municipality.municipality_name}.
             </p>
             <div className="mt-4 space-y-3">
+              {availableTypes.length === 0 && (
+                <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-600">
+                  No transportation category is currently recorded for{' '}
+                  {municipality.municipality_name}. Availability is only shown
+                  when a supporting route or terminal record exists.
+                </p>
+              )}
               {availableTypes.map((t) => (
                 <div
                   key={t.transportation_type_id}
@@ -221,10 +229,22 @@ export function MunicipalitiesPage({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-sky-950">
-                        {r.origin.municipality_name} ↔{' '}
-                        {r.destination.municipality_name}
+                        {r.route.direction === 'intra_municipality' ? (
+                          <>
+                            {r.origin.municipality_name}{' '}
+                            <span className="font-normal text-slate-500">
+                              · local crossing
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            {r.origin.municipality_name}{' '}
+                            {r.route.direction === 'bidirectional' ? '↔' : '→'}{' '}
+                            {r.destination.municipality_name}
+                          </>
+                        )}
                       </span>
-                      <VerificationLabel status={r.route.verification_status} />
+                      <VerificationBadges verification={r.route.verification} />
                     </div>
                     <p className="mt-0.5 text-xs font-medium text-teal-700">
                       {r.transportType.type_name}

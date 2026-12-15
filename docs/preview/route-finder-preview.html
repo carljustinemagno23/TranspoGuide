@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Route Finder — Interactive Design Preview</title>
+<style>
+  :root{
+    --sky-950:#082f49; --sky-900:#0c4a6e; --sky-100:#e0f2fe;
+    --teal-700:#0f766e; --teal-600:#0d9488; --teal-50:#f0fdfa; --teal-100:#ccfbf1;
+    --slate-900:#0f172a; --slate-700:#334155; --slate-600:#475569; --slate-500:#64748b;
+    --slate-400:#94a3b8; --slate-300:#cbd5e1; --slate-200:#e2e8f0; --slate-100:#f1f5f9;
+    --slate-50:#f8fafc; --white:#fff;
+    --amber-900:#78350f; --amber-50:#fffbeb; --amber-200:#fde68a;
+    --emerald-800:#065f46; --emerald-50:#ecfdf5; --emerald-200:#a7f3d0;
+    --rose-800:#9f1239; --rose-50:#fff1f2; --rose-200:#fecdd3;
+    --violet-800:#5b21b6; --violet-50:#f5f3ff; --violet-200:#ddd6fe;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--slate-50);color:var(--slate-900);
+    font-family:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.5;
+  }
+  .display{font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif}
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  .preview-banner{
+    background:var(--sky-950);color:#e0f2fe;font-size:12px;
+    padding:8px 20px;text-align:center;letter-spacing:.02em;
+  }
+  .preview-banner strong{color:#fff}
+  header.page{padding:34px 0 6px}
+  .eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--teal-50);color:var(--teal-700);
+    border:1px solid var(--teal-100);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+  h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:14px 0 8px;color:var(--sky-950)}
+  .lede{color:var(--slate-600);max-width:720px;font-size:15px}
+  .card{background:var(--white);border:1px solid var(--slate-200);border-radius:18px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .search-card{margin-top:22px;padding:18px}
+  .search-grid{display:grid;grid-template-columns:1fr 44px 1fr;gap:10px;align-items:end}
+  label{display:block;font-size:11px;font-weight:700;color:var(--slate-600);margin-bottom:5px}
+  select,input[type=text]{
+    width:100%;height:46px;border:1px solid var(--slate-300);border-radius:12px;
+    background:var(--slate-50);padding:0 12px;font:inherit;font-size:14px;font-weight:500;color:var(--slate-900);
+  }
+  select:focus,input:focus{outline:2px solid var(--teal-600);outline-offset:1px;background:#fff}
+  .swap{
+    height:46px;width:44px;border-radius:12px;border:1px solid var(--slate-200);background:var(--white);
+    color:var(--sky-900);cursor:pointer;font-size:17px;transition:.15s;
+  }
+  .swap:hover{border-color:var(--teal-600);background:var(--teal-50)}
+  .type-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .chip{
+    border:1px solid var(--slate-200);background:var(--white);color:var(--slate-600);
+    border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .chip:hover{border-color:var(--teal-600);color:var(--teal-700)}
+  .chip[aria-pressed=true]{background:var(--sky-950);border-color:var(--sky-950);color:#fff}
+  .filters{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--slate-100)}
+  .switch{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--slate-600);cursor:pointer;user-select:none}
+  .switch input{accent-color:var(--teal-700);width:15px;height:15px}
+  .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--slate-100)}
+  .btn{height:42px;border-radius:12px;padding:0 18px;border:1px solid transparent;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .btn-primary{background:var(--teal-700);color:#fff}
+  .btn-primary:hover{background:#115e59}
+  .btn-primary:disabled{opacity:.55;cursor:not-allowed}
+  .btn-ghost{background:var(--white);border-color:var(--slate-200);color:var(--slate-600)}
+  .btn-ghost:hover{border-color:var(--slate-300);background:var(--slate-50)}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+  .quick span{font-size:11px;color:var(--slate-500);font-weight:600}
+  .quick button{background:none;border:none;color:var(--teal-700);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:2px}
+  .error{margin-top:14px;background:var(--rose-50);border:1px solid var(--rose-200);color:var(--rose-800);padding:10px 12px;border-radius:10px;font-size:13px}
+  .results{margin-top:26px}
+  .results-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px}
+  h2{font-size:20px;margin:0;color:var(--sky-950)}
+  .counts{font-size:12px;color:var(--slate-500)}
+  .section-label{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--slate-500)}
+  .section-label:after{content:"";flex:1;height:1px;background:var(--slate-200)}
+  .route{padding:16px;margin-bottom:12px}
+  .route-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+  .mode{display:flex;align-items:center;gap:10px;min-width:0}
+  .icon{width:38px;height:38px;border-radius:11px;background:var(--teal-50);border:1px solid var(--teal-100);display:grid;place-items:center;font-size:19px;flex:none}
+  .mode-name{font-weight:800;color:var(--sky-950);font-size:15px}
+  .route-id{font-size:10.5px;color:var(--slate-500)}
+  .badges{display:flex;flex-wrap:wrap;gap:4px}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;border:1px solid var(--slate-200);background:var(--slate-50);color:var(--slate-600);white-space:nowrap}
+  .badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-ok{background:var(--emerald-50);border-color:var(--emerald-200);color:var(--emerald-800)}
+  .b-pend{background:var(--amber-50);border-color:var(--amber-200);color:var(--amber-900)}
+  .b-unv{background:var(--rose-50);border-color:var(--rose-200);color:var(--rose-800)}
+  .b-na{background:var(--slate-50);border-color:var(--slate-200);color:var(--slate-500)}
+  .dir-pill{font-size:10px;font-weight:700;color:var(--slate-500);border:1px dashed var(--slate-300);border-radius:6px;padding:2px 6px}
+  .timeline{display:flex;align-items:flex-start;gap:10px;margin:16px 0 4px}
+  .tl-col{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+  .tl-dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--teal-700);background:#fff}
+  .tl-dot.end{background:var(--teal-700)}
+  .tl-line{width:2px;flex:1;min-height:26px;background:var(--slate-200);margin:3px 0}
+  .tl-stops{flex:1;display:flex;flex-direction:column;gap:10px}
+  .stop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+  .stop b{font-size:14px;color:var(--sky-950)}
+  .stop small{font-size:10.5px;color:var(--slate-500)}
+  .stop-mid{font-size:11.5px;color:var(--slate-500);font-style:italic}
+  .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .metric{background:var(--slate-50);border:1px solid var(--slate-100);border-radius:10px;padding:8px 10px}
+  .metric dt{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:var(--slate-500)}
+  .metric dd{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--slate-700)}
+  .metric dd.muted{color:var(--slate-400);font-weight:500}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11.5px;color:var(--slate-600)}
+  .meta b{color:var(--slate-800)}
+  .notice{
+    margin-top:10px;background:var(--amber-50);border:1px solid var(--amber-200);
+    color:var(--amber-900);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.45;
+  }
+  .transfer{padding:0;margin-bottom:16px;overflow:hidden}
+  .transfer-head{background:var(--sky-950);color:#e0f2fe;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+  .transfer-head b{color:#fff;font-size:12.5px}
+  .transfer-body{padding:14px 16px}
+  .leg{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0}
+  .leg + .leg{border-top:1px dashed var(--slate-200)}
+  .leg-num{width:24px;height:24px;border-radius:50%;background:var(--teal-50);border:1px solid var(--teal-100);
+    color:var(--teal-700);display:grid;place-items:center;font-size:11px;font-weight:800}
+  .leg-title{font-size:13.5px;font-weight:800;color:var(--sky-950)}
+  .leg-sub{font-size:11.5px;color:var(--slate-500)}
+  .transfer-point{margin:6px 0;display:inline-flex;align-items:center;gap:6px;background:var(--amber-50);
+    border:1px solid var(--amber-200);color:var(--amber-900);border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700}
+  .total{margin-top:10px;border-top:1px solid var(--slate-100);padding-top:10px;font-size:12px;color:var(--slate-600)}
+  .empty{padding:34px 20px;text-align:center}
+  .empty .big{font-size:34px;margin-bottom:6px}
+  .empty h3{margin:0 0 6px;color:var(--slate-900);font-size:16px}
+  .empty p{margin:0 auto;max-width:560px;color:var(--slate-600);font-size:13px}
+  .empty .btn{margin-top:14px}
+  .skeleton{padding:16px;margin-bottom:12px}
+  .sk{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--slate-100),var(--slate-200),var(--slate-100));
+    background-size:200% 100%;animation:sh 1.2s infinite linear;margin-bottom:10px}
+  .sk.w40{width:40%}.sk.w70{width:70%}.sk.w90{width:90%}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .info{border:1px solid var(--slate-200);border-radius:12px;padding:12px;font-size:12px;color:var(--slate-600)}
+  .info b{display:block;color:var(--sky-950);margin-bottom:3px;font-size:12px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  footer.note{margin:34px 0 50px;padding-top:16px;border-top:1px solid var(--slate-200);font-size:11.5px;color:var(--slate-500)}
+  @media (max-width:720px){
+    .search-grid{grid-template-columns:1fr}
+    .swap{width:100%;height:38px;font-size:13px}
+    .swap:before{content:"⇅ Swap origin and destination";font-size:12px;font-weight:700}
+    .swap span{display:none}
+    .metrics{grid-template-columns:1fr 1fr}
+    .info-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="preview-banner"><strong>Interactive design preview</strong> · Phase 3 Route Finder · sample of real dataset records · not the production screen</div>
+
+<div class="wrap">
+  <header class="page">
+    <span class="eyebrow">Route Finder</span>
+    <h1 class="display">Find a documented way across Antique</h1>
+    <p class="lede">Choose two municipalities. Results show only recorded corridors, with each verification dimension labelled. Travel times, distances and fares appear as <em>not recorded</em> rather than a guess.</p>
+  </header>
+
+  <section class="card search-card" aria-label="Route search">
+    <div class="search-grid">
+      <div>
+        <label for="origin">From</label>
+        <select id="origin"><option value="">Select origin municipality</option></select>
+      </div>
+      <button class="swap" id="swap" type="button" title="Swap origin and destination" aria-label="Swap origin and destination"><span>⇄</span></button>
+      <div>
+        <label for="destination">To</label>
+        <select id="destination"><option value="">Select destination municipality</option></select>
+      </div>
+    </div>
+
+    <div class="type-row" role="group" aria-label="Transportation type">
+      <button class="chip" data-type="all" aria-pressed="true">All modes</button>
+      <button class="chip" data-type="bus" aria-pressed="false">🚌 Bus</button>
+      <button class="chip" data-type="jeepney" aria-pressed="false">🚐 Jeepney</button>
+      <button class="chip" data-type="van" aria-pressed="false">🚙 Van</button>
+      <button class="chip" data-type="ferry" aria-pressed="false">⛴️ Ferry</button>
+      <button class="chip" data-type="tricycle" aria-pressed="false">🛺 Tricycle</button>
+    </div>
+
+    <div class="filters" role="group" aria-label="Result filters">
+      <label class="switch"><input type="checkbox" id="f-direct" checked> Direct routes</label>
+      <label class="switch"><input type="checkbox" id="f-transfer" checked> Routes with transfers</label>
+      <label class="switch"><input type="checkbox" id="f-verified"> Verified corridors only</label>
+      <label class="switch"><input type="checkbox" id="f-fare"> Has fare record</label>
+      <label class="switch"><input type="checkbox" id="f-schedule"> Has schedule record</label>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="search">🔎 Search routes</button>
+      <button class="btn btn-ghost" id="clear">✕ Clear search</button>
+    </div>
+
+    <div class="quick">
+      <span>Try:</span>
+      <button data-q="MUN-12|MUN-06">San Jose → Culasi</button>
+      <button data-q="MUN-12|MUN-13">San Jose → San Remigio</button>
+      <button data-q="MUN-12|MUN-05">San Jose → Caluya</button>
+      <button data-q="MUN-06|MUN-01">Culasi → Anini-y</button>
+    </div>
+    <div id="error" class="error" hidden></div>
+  </section>
+
+  <section class="results" id="results" aria-live="polite">
+    <div class="empty card">
+      <div class="big">🧭</div>
+      <h3 class="display">Select an origin and destination</h3>
+      <p>The finder only matches corridors that exist in the dataset. It never invents a connection, fare or departure time.</p>
+    </div>
+  </section>
+
+  <footer class="note">
+    Preview uses a curated sample of real schema v2 records (San Jose, Culasi, Sibalom, Bugasong, Pandan, Caluya). The production screen runs the full matching service over all 21 production routes, including filters and validation.
+  </footer>
+</div>
+
+<script>
+const MUNICIPALITIES = [
+  ['MUN-01','Anini-y'],['MUN-02','Barbaza'],['MUN-03','Belison'],['MUN-04','Bugasong'],
+  ['MUN-05','Caluya'],['MUN-06','Culasi'],['MUN-07','Hamtic'],['MUN-08','Laua-an'],
+  ['MUN-09','Libertad'],['MUN-10','Pandan'],['MUN-11','Patnongon'],['MUN-12','San Jose de Buenavista'],
+  ['MUN-13','San Remigio'],['MUN-14','Sebaste'],['MUN-15','Sibalom'],['MUN-16','Tibiao'],
+  ['MUN-17','Tobias Fornier'],['MUN-18','Valderrama']
+];
+const name = id => (MUNICIPALITIES.find(m => m[0] === id) || [id,id])[1];
+
+const ROUTES = [
+  {id:'RTE-SJB-CUL-BUS',o:'MUN-12',d:'MUN-06',type:'bus',desc:'Northbound provincial coastal highway corridor toward Culasi.',board:'San Jose bus terminal / highway loading area',drop:'Culasi Poblacion highway stop',dir:'origin_to_destination',
+   corr:'Verified',op:'Pending verification',tar:'Pending verification',fare:{text:'Fare not yet verified (varies by unit class)',status:'pending'},sched:{text:'Daytime trips operate periodically — exact dispatch unconfirmed',status:'pending'},
+   termO:'San Jose de Buenavista Provincial Bus & Public Market Transport Hub',termD:'No bus terminal record in Culasi'},
+  {id:'RTE-SJB-CUL-VAN',o:'MUN-12',d:'MUN-06',type:'van',desc:'Northbound commuter van corridor serving northern municipalities.',board:'San Jose designated commuter van bay',drop:'Culasi Poblacion town center',dir:'origin_to_destination',
+   corr:'Pending verification',op:'Pending verification',tar:'Unverified',fare:null,sched:{text:'Trips depart on passenger fill-up — times unavailable',status:'unavailable'},
+   termO:'No van terminal record in San Jose',termD:'No van terminal record in Culasi'},
+  {id:'RTE-SJB-SIB-JEEP',o:'MUN-12',d:'MUN-15',type:'jeepney',desc:'Short inland corridor linking San Jose to Sibalom Poblacion.',board:'San Jose public market jeepney loading zone',drop:'Sibalom Public Market / Poblacion center',dir:'origin_to_destination',
+   corr:'Verified',op:'Pending verification',tar:'Pending verification',fare:{text:'Fare not yet verified — confirm approved PUJ matrix',status:'pending'},sched:{text:'Regular daytime intervals — confirm at loading zone',status:'pending'},
+   termO:'San Jose de Buenavista Public Market Jeepney Loading Area',termD:'Sibalom Public Market Loading Zone'},
+  {id:'RTE-SIB-SNR-JEEP',o:'MUN-15',d:'MUN-13',type:'jeepney',desc:'Inland road ascending from Sibalom toward San Remigio Poblacion.',board:'Sibalom Public Market loading bay',drop:'San Remigio Poblacion',dir:'origin_to_destination',
+   corr:'Verified',op:'Pending verification',tar:'Unverified',fare:null,sched:null,
+   termO:'Sibalom Public Market Loading Zone',termD:'No terminal record in San Remigio'},
+  {id:'RTE-SJB-BUG-BUS',o:'MUN-12',d:'MUN-04',type:'bus',desc:'Northbound provincial corridor to Bugasong.',board:'San Jose bus terminal',drop:'Bugasong Poblacion highway stop',dir:'origin_to_destination',
+   corr:'Verified',op:'Pending verification',tar:'Unverified',fare:null,sched:null,
+   termO:'San Jose de Buenavista Provincial Bus & Public Market Transport Hub',termD:'No terminal record in Bugasong'},
+  {id:'RTE-BUG-VAL-JEEP',o:'MUN-04',d:'MUN-18',type:'jeepney',desc:'Upland road from Bugasong toward Valderrama.',board:'Bugasong public market loading area',drop:'Valderrama Poblacion',dir:'origin_to_destination',
+   corr:'Verified',op:'Pending verification',tar:'Unverified',fare:null,sched:null,
+   termO:'No terminal record in Bugasong',termD:'No terminal record in Valderrama'},
+  {id:'RTE-SJB-PAN-BUS',o:'MUN-12',d:'MUN-10',type:'bus',desc:'Northbound corridor to Pandan.',board:'San Jose bus terminal',drop:'Pandan Poblacion highway stop',dir:'origin_to_destination',
+   corr:'Verified',op:'Pending verification',tar:'Unverified',fare:null,sched:null,
+   termO:'San Jose de Buenavista Provincial Bus & Public Market Transport Hub',termD:'Pandan Poblacion Highway & Market Stop'},
+  {id:'RTE-PAN-LIB-VAN',o:'MUN-10',d:'MUN-09',type:'van',desc:'Short van connection from Pandan toward Libertad.',board:'Pandan Poblacion van loading area',drop:'Libertad Poblacion highway stop',dir:'origin_to_destination',
+   corr:'Pending verification',op:'Pending verification',tar:'Unverified',fare:null,sched:null,
+   termO:'Pandan Poblacion Highway & Market Stop',termD:'No terminal record in Libertad'},
+  {id:'RTE-SJB-LIB-BUS',o:'MUN-12',d:'MUN-09',type:'bus',desc:'Northbound provincial corridor to Libertad.',board:'San Jose bus terminal',drop:'Libertad Poblacion highway stop',dir:'origin_to_destination',
+   corr:'Verified',op:'Pending verification',tar:'Unverified',fare:null,sched:null,
+   termO:'San Jose de Buenavista Provincial Bus & Public Market Transport Hub',termD:'No terminal record in Libertad'},
+  {id:'RTE-CUL-CAL-FERRY',o:'MUN-06',d:'MUN-05',type:'ferry',desc:'Inter-island maritime route from Lipata Port to Caluya, weather-dependent.',board:'Lipata Port, Culasi',drop:'Caluya Island port / designated landing',dir:'origin_to_destination',
+   corr:'Verified',op:'Pending verification',tar:'Unverified',fare:null,sched:{text:'Sailing schedule unconfirmed — check with Lipata Port and Coast Guard',status:'pending'},
+   termO:'Lipata Port (Culasi)',termD:'No terminal record in Caluya'}
+];
+const TYPES = {bus:'🚌 Bus',jeepney:'🚐 Jeepney',van:'🚙 Van',ferry:'⛴️ Ferry',tricycle:'🛺 Tricycle'};
+const badgeClass = s => s === 'Verified' ? 'b-ok' : s === 'Pending verification' ? 'b-pend' : s === 'Outdated' ? 'b-na' : 'b-unv';
+const badge = (label,s) => `<span class="badge ${badgeClass(s)}"><span class="dot"></span>${label} ${s === 'Pending verification' ? 'Pending' : s}</span>`;
+
+const $ = id => document.getElementById(id);
+const state = {type:'all', searched:false, lastQuery:null};
+
+for (const [id,n] of MUNICIPALITIES) {
+  for (const sel of ['origin','destination']) {
+    const opt = document.createElement('option'); opt.value = id; opt.textContent = n; $(sel).appendChild(opt);
+  }
+}
+
+function getFilters(){
+  return {
+    direct: $('f-direct').checked,
+    transfer: $('f-transfer').checked,
+    verified: $('f-verified').checked,
+    fare: $('f-fare').checked,
+    schedule: $('f-schedule').checked
+  };
+}
+function legAllowed(r,f){
+  if (state.type !== 'all' && r.type !== state.type) return false;
+  if (f.verified && r.corr !== 'Verified') return false;
+  if (f.fare && !r.fare) return false;
+  if (f.schedule && !(r.sched && r.sched.status !== 'unavailable')) return false;
+  return true;
+}
+function findTransfers(o,d,f){
+  const legs1 = ROUTES.filter(r => r.o === o && legAllowed(r,f));
+  const out = [];
+  for (const a of legs1) {
+    if (a.d === d) continue;
+    for (const b of ROUTES) {
+      if (b.o !== a.d || b.d !== d || b.id === a.id) continue;
+      if (a.d === o || a.d === d) continue;
+      if (!legAllowed(b,f)) continue;
+      out.push({a,b,transfer:a.d});
+    }
+  }
+  const seen = new Set();
+  return out.filter(j => { const k=j.a.id+'|'+j.b.id; if(seen.has(k))return false; seen.add(k); return true; })
+    .sort((x,y) => (y.a.corr==='Verified'&&y.b.corr==='Verified'?1:0)-(x.a.corr==='Verified'&&x.b.corr==='Verified'?1:0));
+}
+function routeCard(r,{alt=false}={}){
+  const showNote = !r.fare || !r.sched;
+  return `<article class="card route">
+    <div class="route-top">
+      <div class="mode">
+        <div class="icon">${(TYPES[r.type]||'🚌').split(' ')[0]}</div>
+        <div>
+          <div class="mode-name">${TYPES[r.type]||r.type}${alt?' <span class="dir-pill">Alternative</span>':''}</div>
+          <div class="route-id mono">${r.id}</div>
+        </div>
+      </div>
+      <div class="badges">
+        ${badge('Corridor',r.corr)}${badge('Operational',r.op)}${badge('Tariff',r.tar)}
+        <span class="dir-pill">One-way record</span>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="tl-col"><span class="tl-dot"></span><span class="tl-line"></span><span class="tl-dot end"></span></div>
+      <div class="tl-stops">
+        <div class="stop"><b>${name(r.o)}</b><small>Board · ${r.board}</small></div>
+        <div class="stop stop-mid">No structured intermediate stops recorded</div>
+        <div class="stop"><b>${name(r.d)}</b><small>Drop-off · ${r.drop}</small></div>
+      </div>
+    </div>
+    <dl class="metrics">
+      <div class="metric"><dt>Travel time</dt><dd class="muted">Not recorded</dd></div>
+      <div class="metric"><dt>Distance</dt><dd class="muted">Not recorded</dd></div>
+      <div class="metric"><dt>Fare</dt><dd class="${r.fare?'':'muted'}">${r.fare ? 'Recorded · pending verification' : 'No fare record'}</dd></div>
+      <div class="metric"><dt>Schedule</dt><dd class="${r.sched?'':'muted'}">${!r.sched ? 'No schedule record' : r.sched.status==='unavailable' ? 'Times unavailable' : 'Recorded · pending verification'}</dd></div>
+    </dl>
+    <div class="meta"><span><b>Origin terminal:</b> ${r.termO}</span><span><b>Destination terminal:</b> ${r.termD}</span></div>
+    ${showNote?`<div class="notice">Some transportation details for this corridor are not recorded yet (time, distance, fare or schedule). Nothing is estimated.</div>`:''}
+  </article>`;
+}
+function transferCard(j){
+  const total = 'Total fare unavailable — no verified fares for both legs';
+  return `<article class="card transfer">
+    <div class="transfer-head">
+      <b>1 transfer · via ${name(j.transfer)}</b>
+      <span class="badges">${badge('Leg 1',j.a.corr)}${badge('Leg 2',j.b.corr)}</span>
+    </div>
+    <div class="transfer-body">
+      <div class="leg"><div class="leg-num">1</div><div>
+        <div class="leg-title">${TYPES[j.a.type]||j.a.type}: ${name(j.a.o)} → ${name(j.a.d)}</div>
+        <div class="leg-sub">${j.a.desc}</div>
+      </div></div>
+      <div class="transfer-point">⇄ Transfer at ${name(j.transfer)} — confirm connecting bay locally</div>
+      <div class="leg"><div class="leg-num">2</div><div>
+        <div class="leg-title">${TYPES[j.b.type]||j.b.type}: ${name(j.b.o)} → ${name(j.b.d)}</div>
+        <div class="leg-sub">${j.b.desc}</div>
+      </div></div>
+      <div class="total">${total}. Travel time and distance are not recorded for either leg.</div>
+    </div>
+  </article>`;
+}
+function render(){
+  const o = $('origin').value, d = $('destination').value;
+  const f = getFilters(), out = $('results'), err = $('error');
+  err.hidden = true;
+  if (!o || !d) { out.innerHTML = emptyCard('Select an origin and destination','Choose two of the 18 Antique municipalities to see documented corridors.'); return; }
+  if (o === d) {
+    err.hidden = false;
+    err.textContent = 'Origin and destination must be different municipalities. For local crossings within one municipality (for example Culasi → Mararison Island), see the Transportation directory.';
+    out.innerHTML = emptyCard('Choose two different municipalities','The finder compares municipalities, not barangays.');
+    return;
+  }
+  const directAll = ROUTES.filter(r => r.o === o && r.d === d);
+  const transferAll = findTransfers(o,d,{direct:true,transfer:true,verified:false,fare:false,schedule:false});
+  if (directAll.length === 0 && transferAll.length === 0) {
+    out.innerHTML = emptyCard(`No documented route found: ${name(o)} → ${name(d)}`,`No corridor record connects these municipalities in the sample. This does not prove travel is impossible — the dataset is incomplete. Ask the chatbot or check a hub such as San Jose de Buenavista.`);
+    return;
+  }
+  const direct = f.direct ? directAll.filter(r => legAllowed(r,f)) : [];
+  const transfers = f.transfer ? findTransfers(o,d,f) : [];
+  const hidden = (f.direct ? 0 : directAll.length) + (f.transfer ? 0 : transferAll.length)
+    + (f.direct ? directAll.length - direct.length : 0) + (f.transfer ? transferAll.length - transfers.length : 0);
+  if (direct.length === 0 && transfers.length === 0) {
+    out.innerHTML = emptyCard('No results match these filters',`${hidden} documented option(s) exist for this pair but were hidden by the selected filters. Clear or relax the filters to see them.`);
+    return;
+  }
+  let html = `<div class="results-head"><h2 class="display">${name(o)} → ${name(d)}</h2>
+    <span class="counts">${direct.length} direct · ${transfers.length} connecting journey${transfers.length===1?'':'s'}${hidden?` · ${hidden} hidden by filters`:''}</span></div>`;
+  if (direct.length) {
+    html += `<div class="section-label">Direct routes (${direct.length})</div>`;
+    direct.forEach((r,i) => { html += routeCard(r,{alt:i>0}); });
+  }
+  if (transfers.length) {
+    html += `<div class="section-label">Connecting routes (${transfers.length})</div>`;
+    transfers.forEach(j => { html += transferCard(j); });
+  }
+  out.innerHTML = html;
+}
+function emptyCard(title,body,action){
+  return `<div class="card empty"><div class="big">🧭</div><h3 class="display">${title}</h3><p>${body}</p>${action||''}</div>`;
+}
+function queryKey(){ return [$('origin').value,$('destination').value,state.type,JSON.stringify(getFilters())].join('|'); }
+
+$('swap').addEventListener('click', () => {
+  const a = $('origin').value; $('origin').value = $('destination').value; $('destination').value = a;
+});
+$('clear').addEventListener('click', () => {
+  $('origin').value = ''; $('destination').value = ''; state.type = 'all';
+  state.searched = false; state.lastQuery = null;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.type === 'all')));
+  ['f-direct','f-transfer'].forEach(id => $(id).checked = true);
+  ['f-verified','f-fare','f-schedule'].forEach(id => $(id).checked = false);
+  $('results').innerHTML = emptyCard('Select an origin and destination','The finder only matches corridors that exist in the dataset. It never invents a connection, fare or departure time.');
+});
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  state.type = c.dataset.type;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+}));
+document.querySelectorAll('.quick button').forEach(b => b.addEventListener('click', () => {
+  const [o,d] = b.dataset.q.split('|'); $('origin').value=o; $('destination').value=d; $('search').click();
+}));
+$('search').addEventListener('click', () => {
+  const key = queryKey();
+  if (state.searched && key === state.lastQuery) return;
+  $('results').innerHTML = `<div class="card skeleton"><div class="sk w40"></div><div class="sk w90"></div><div class="sk w70"></div></div><div class="card skeleton"><div class="sk w40"></div><div class="sk w90"></div><div class="sk w70"></div></div>`;
+  $('search').disabled = true;
+  setTimeout(() => {
+    render(); state.searched = true; state.lastQuery = key; $('search').disabled = false;
+  }, 380);
+});
+</script>
+</body>
+</html>
