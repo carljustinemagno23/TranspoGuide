@@ -89,3 +89,17 @@ No transportation fact, coordinate or contact detail in this repository is
 invented. Unknown values are `null` and are tracked in
 `docs/known-gaps.md`.
 
+
+## Phase 5–7 additions
+
+- Data completeness: `npm run report:data` regenerates `docs/data/DATA_COMPLETENESS_REPORT.md` from the shipped datasets.
+- Route Finder search state is kept in the URL (`origin`, `destination`, `type`, filter flags).
+- Chatbot follow-ups reuse the remembered origin and destination; chat history is capped at 40 messages and messages show a timestamp.
+
+Docs:
+
+- [Project audit](docs/audit/PROJECT_AUDIT.md) and [gap matrix](docs/audit/GAP_MATRIX.md)
+- [Data schema](docs/data/DATA_SCHEMA.md), [verification guide](docs/data/VERIFICATION_GUIDE.md), [completeness report](docs/data/DATA_COMPLETENESS_REPORT.md)
+- [Route engine](docs/routes/ROUTE_ENGINE.md) and [Route Finder](docs/routes/ROUTE_FINDER.md)
+- [Chatbot architecture](docs/chatbot/CHATBOT_ARCHITECTURE.md) and [chatbot improvements](docs/chatbot/CHATBOT_IMPROVEMENTS.md)
+- [Testing guide](docs/testing/TESTING_GUIDE.md) and [deployment guide](docs/deployment/DEPLOYMENT_GUIDE.md)

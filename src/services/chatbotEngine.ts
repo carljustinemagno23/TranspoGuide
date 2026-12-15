@@ -25,12 +25,18 @@ import {
 } from './chatbot/analyze';
 import { answerMessage } from './chatbot/answers';
 import { normalizeText } from './chatbot/normalize';
+import {
+  applyJourneyContext,
+  type ChatbotJourneyContext,
+} from './chatbot/conversation';
 import type {
   ChatbotEngineMeta,
   ChatbotFollowUp,
   ChatbotResponse,
   StructuredChatbotCard,
 } from './chatbot/types';
+
+export type { ChatbotJourneyContext } from './chatbot/conversation';
 
 export type {
   ChatbotEngineMeta,
@@ -71,9 +77,12 @@ export function detectIntent(
  */
 export function processChatbotQuery(
   rawMessage: string,
-  language: LanguageCode
+  language: LanguageCode,
+  context: ChatbotJourneyContext | null = null
 ): ChatbotResponse {
-  return answerMessage(analyzeMessage(rawMessage, language));
+  const rawAnalysis = analyzeMessage(rawMessage, language);
+  const resolved = applyJourneyContext(rawAnalysis, context);
+  return { ...answerMessage(resolved.analysis), context: resolved.nextContext };
 }
 
 export const SUGGESTED_QUESTIONS: Array<{
