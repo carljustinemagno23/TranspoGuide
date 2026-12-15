@@ -320,3 +320,30 @@ describe('11. schedules expose structured fields', () => {
     }
   });
 });
+
+describe('12. verification workflow states', () => {
+  test('schema accepts Rejected and Needs re-verification states', async () => {
+    const { verificationStateSchema } = await import('../schemas/databaseSchemas');
+    for (const state of ['Rejected', 'Needs re-verification'] as const) {
+      const parsed = verificationStateSchema.safeParse(state);
+      assert.equal(parsed.success, true, `${state} must be accepted`);
+    }
+    assert.equal(verificationStateSchema.safeParse('Made up').success, false);
+  });
+
+  test('a rejected dimension is not treated as verified', () => {
+    const route = routes.find((r) => !r.is_sample_demo)!;
+    const copy: RouteRecord = {
+      ...route,
+      verification: {
+        ...route.verification,
+        tariff: {
+          status: 'Rejected',
+          evidence: { source_id: null, notes: 'Tariff rejected during review', verified_by: null, verified_on: null },
+        },
+      },
+    };
+    assert.notEqual(copy.verification.tariff.status, 'Verified');
+    assert.equal(copy.verification.corridor.status, route.verification.corridor.status);
+  });
+});

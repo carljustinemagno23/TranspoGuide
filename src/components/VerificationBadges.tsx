@@ -28,6 +28,16 @@ const STATE_STYLES: Record<
     className: 'border-violet-200 bg-violet-50 text-violet-800',
     dot: 'bg-violet-500',
   },
+  Rejected: {
+    label: 'Rejected',
+    className: 'border-rose-300 bg-rose-100 text-rose-900',
+    dot: 'bg-rose-700',
+  },
+  'Needs re-verification': {
+    label: 'Needs re-verification',
+    className: 'border-orange-200 bg-orange-50 text-orange-900',
+    dot: 'bg-orange-500',
+  },
   'Not applicable': {
     label: 'N/A',
     className: 'border-slate-200 bg-slate-50 text-slate-600',

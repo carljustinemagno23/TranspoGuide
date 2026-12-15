@@ -26,6 +26,8 @@ export type VerificationState =
   | 'Pending verification'
   | 'Unverified'
   | 'Outdated'
+  | 'Rejected'
+  | 'Needs re-verification'
   | 'Not applicable';
 
 export type VerificationDimensionKey = 'corridor' | 'operational' | 'tariff';
