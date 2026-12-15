@@ -58,6 +58,20 @@ totals are summed only when both fares are verified.
 - [Interactive design preview](docs/preview/route-finder-preview.html)
 - Tests: `src/tests/routeFinder.test.ts` (43 tests)
 
+## Chatbot
+
+The chatbot answers route, fare, schedule, vehicle-type, terminal, boarding,
+destination, travel-time, alternative-route and general questions in English,
+Filipino and Kinaray-a. It is a deterministic rule-based engine: predefined
+intents, a keyword/synonym dictionary, typo-tolerant phrase matching,
+predefined multilingual templates and the same Route Finder data layer as the
+Routes page. It never calls an LLM or external AI service, and it explicitly
+labels unverified or missing records instead of inventing routes, fares or
+times. Kinaray-a responses are community drafts awaiting native-speaker review.
+
+- [Chatbot rules, intent catalog and testing report](docs/CHATBOT.md)
+- Tests: `src/tests/phase4Chatbot.test.ts` (46 tests)
+
 ## Data model
 
 Datasets live in `src/data/*.json` and follow **schema v2**, which records three

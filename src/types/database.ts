@@ -78,9 +78,12 @@ export type ChatbotIntent =
   | 'schedule_inquiry'
   | 'transportation_availability'
   | 'terminal_location'
+  | 'pickup_location_inquiry'
   | 'municipality_information'
   | 'travel_instructions'
   | 'destination_inquiry'
+  | 'travel_time_inquiry'
+  | 'alternative_route_inquiry'
   | 'general_faq'
   | 'greetings'
   | 'help_request';
