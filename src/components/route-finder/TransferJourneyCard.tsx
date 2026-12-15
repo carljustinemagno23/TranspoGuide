@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   CalendarClock,
+  Link2,
   MessageSquare,
   Wallet,
 } from 'lucide-react';
@@ -14,6 +15,7 @@ import { TransportTypeIcon } from './TransportTypeIcon';
 interface TransferJourneyCardProps {
   journey: TransferJourney;
   onAskChatbot: (question: string) => void;
+  onOpenDetail?: (journeyId: string) => void;
 }
 
 function LegSummary({
@@ -88,6 +90,7 @@ function LegSummary({
 export function TransferJourneyCard({
   journey,
   onAskChatbot,
+  onOpenDetail,
 }: TransferJourneyCardProps) {
   return (
     <article
@@ -133,18 +136,30 @@ export function TransferJourneyCard({
           Both legs are recorded corridor records. Verify transfers, fares and
           departure times locally.
         </p>
-        <button
-          type="button"
-          onClick={() =>
-            onAskChatbot(
-              `How do I travel from ${journey.leg1.origin.municipality_name} to ${journey.leg2.destination.municipality_name} with a transfer at ${journey.transferMunicipality.municipality_name}?`
-            )
-          }
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100"
-        >
-          <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-          Ask about this transfer
-        </button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {onOpenDetail && (
+            <button
+              type="button"
+              onClick={() => onOpenDetail(journey.id)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:text-teal-700"
+            >
+              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Open direct link
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() =>
+              onAskChatbot(
+                `How do I travel from ${journey.leg1.origin.municipality_name} to ${journey.leg2.destination.municipality_name} with a transfer at ${journey.transferMunicipality.municipality_name}?`
+              )
+            }
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+          >
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+            Ask about this transfer
+          </button>
+        </div>
       </div>
     </article>
   );

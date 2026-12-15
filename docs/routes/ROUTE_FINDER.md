@@ -16,6 +16,7 @@ The submitted search is kept in the page URL, so a result can be refreshed, shar
 | `verified` | Verified corridors only (`1` or `0`) | `0` |
 | `fare` | Has a fare record (`1` or `0`) | `0` |
 | `schedule` | Has a schedule record (`1` or `0`) | `0` |
+| `route` | Optional direct route or transfer key to open one result | `R-01:forward` |
 
 Example: `/routes?origin=MUN-12&destination=MUN-06&type=all&direct=1&transfers=1&verified=0&fare=0&schedule=0`
 
@@ -30,7 +31,8 @@ Rules:
 
 ## Search and filters
 
-- Origin and destination selects cover all 18 municipalities, grouped by zone.
+- Origin and destination use searchable comboboxes that cover all 18 municipalities, grouped by zone. Typing matches recorded names, aliases and zone names only.
+- Each result card has "Open direct link". It adds the `route` parameter to the URL and shows only that result. "Show all results" removes the parameter. An unknown `route` value shows a notice and the full result list.
 - Swap exchanges origin and destination.
 - Quick picks and the documented-corridor browse list run a search.
 - Transportation type buttons show only types with recorded routes.

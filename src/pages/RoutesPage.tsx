@@ -29,20 +29,19 @@ import {
 import { RouteOptionCard } from '../components/route-finder/RouteOptionCard';
 import { TransferJourneyCard } from '../components/route-finder/TransferJourneyCard';
 import { TransportTypeIcon } from '../components/route-finder/TransportTypeIcon';
-import { routeQueryFromSearch, routeQueryToSearch } from '../services/routeUrlState';
+import { MunicipalityCombobox } from '../components/route-finder/MunicipalityCombobox';
+import {
+  routeDetailFromSearch,
+  routeQueryFromSearch,
+  routeQueryToSearch,
+  setRouteDetailInSearch,
+} from '../services/routeUrlState';
 
 interface RoutesPageProps {
   onOpenChatbotWithQuestion: (question: string) => void;
 }
 
 type SearchPhase = 'idle' | 'loading' | 'ready' | 'invalid' | 'error';
-
-const ZONES = [
-  'Southern Antique',
-  'Central Antique',
-  'Northern Antique',
-  'Island Municipality',
-] as const;
 
 const QUICK_PICKS: Array<{ originId: string; destinationId: string; label: string }> = [
   { originId: 'MUN-12', destinationId: 'MUN-06', label: 'San Jose → Culasi' },
@@ -172,6 +171,10 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
   const [initialQuery] = useState<RouteSearchQuery | null>(() =>
     routeQueryFromSearch(window.location.search)
   );
+  const [initialRouteKey] = useState<string | null>(() =>
+    routeDetailFromSearch(window.location.search)
+  );
+  const [routeKey, setRouteKey] = useState<string | null>(initialRouteKey);
   const [originId, setOriginId] = useState(initialQuery?.originId ?? '');
   const [destinationId, setDestinationId] = useState(initialQuery?.destinationId ?? '');
   const [transportationTypeId, setTransportationTypeId] = useState(
@@ -222,7 +225,10 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
   const errorFor = (field: string) =>
     errors.find((error) => error.field === field)?.message;
 
-  const executeSearch = (query: RouteSearchQuery) => {
+  const executeSearch = (
+    query: RouteSearchQuery,
+    urlMode: 'initial' | 'push' | 'none' = 'push'
+  ) => {
     if (phase === 'loading') return;
     if (
       submittedQuery !== null &&
@@ -256,14 +262,16 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
         setResult(outcome.result);
         setSubmittedQuery(query);
         setPhase('ready');
-        const nextSearch = routeQueryToSearch(query);
-        if (window.location.search !== nextSearch) {
+        const nextSearch =
+          urlMode === 'initial'
+            ? routeQueryToSearch(query, initialRouteKey)
+            : routeQueryToSearch(query);
+        if (urlMode !== 'none' && window.location.search !== nextSearch) {
           const url = `${window.location.pathname}${nextSearch}`;
-          const isInitialHydration =
-            initialQuery !== null && queriesEqual(query, initialQuery) && submittedQuery === null;
-          if (isInitialHydration) {
+          if (urlMode === 'initial') {
             window.history.replaceState({ routeQuery: query }, '', url);
           } else {
+            setRouteKey(null);
             window.history.pushState({ routeQuery: query }, '', url);
           }
         }
@@ -284,7 +292,7 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
 
   useEffect(() => {
     if (initialQuery && initialQuery.originId && initialQuery.destinationId) {
-      executeSearchRef.current(initialQuery);
+      executeSearchRef.current(initialQuery, 'initial');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -292,6 +300,7 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
   useEffect(() => {
     const onPopState = () => {
       const query = routeQueryFromSearch(window.location.search);
+      setRouteKey(routeDetailFromSearch(window.location.search));
       if (!query) {
         if (timerRef.current !== null) window.clearTimeout(timerRef.current);
         setOriginId('');
@@ -310,7 +319,7 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
       setTransportationTypeId(query.transportationTypeId);
       setFilters(query.filters);
       if (query.originId && query.destinationId) {
-        executeSearchRef.current(query);
+        executeSearchRef.current(query, 'none');
       } else {
         setErrors([]);
         setResult(null);
@@ -338,10 +347,28 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
     setFatalError(null);
     setResult(null);
     setSubmittedQuery(null);
+    setRouteKey(null);
     setPhase('idle');
     if (window.location.search) {
       window.history.pushState({}, '', window.location.pathname);
     }
+  };
+
+  const openRouteDetail = (key: string) => {
+    setRouteKey(key);
+    const search = setRouteDetailInSearch(window.location.search, key);
+    window.history.pushState(
+      { routeDetail: key },
+      '',
+      `${window.location.pathname}${search}`
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closeRouteDetail = () => {
+    setRouteKey(null);
+    const search = setRouteDetailInSearch(window.location.search, null);
+    window.history.pushState({}, '', `${window.location.pathname}${search}`);
   };
 
   const clearFiltersAndSearch = () => {
@@ -385,6 +412,18 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
 
   const hasResults =
     result !== null && (result.direct.length > 0 || result.transfers.length > 0);
+
+  const detailOption =
+    result && routeKey
+      ? result.direct.find((option) => option.key === routeKey) ?? null
+      : null;
+  const detailJourney =
+    result && routeKey
+      ? result.transfers.find((journey) => journey.id === routeKey) ?? null
+      : null;
+  const hasRouteDetail = Boolean(detailOption || detailJourney);
+  const routeDetailNotFound =
+    routeKey !== null && phase === 'ready' && result !== null && !hasRouteDetail;
 
   const availableModes = result
     ? Array.from(
@@ -434,45 +473,16 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
         className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
       >
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)]">
-          <div>
-            <label
-              htmlFor="route-origin"
-              className="block text-xs font-semibold text-slate-600"
-            >
-              From <span className="text-rose-600">*</span>
-            </label>
-            <select
-              id="route-origin"
-              value={originId}
-              onChange={(event) => setOriginId(event.target.value)}
-              aria-invalid={Boolean(errorFor('originId'))}
-              aria-describedby={
-                errorFor('originId') ? 'route-origin-error' : undefined
-              }
-              className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none"
-            >
-              <option value="">Select origin municipality</option>
-              {ZONES.map((zone) => (
-                <optgroup key={zone} label={zone}>
-                  {municipalities
-                    .filter((municipality) => municipality.district_zone === zone)
-                    .map((municipality) => (
-                      <option
-                        key={municipality.municipality_id}
-                        value={municipality.municipality_id}
-                      >
-                        {municipality.municipality_name}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
-            {errorFor('originId') && (
-              <p id="route-origin-error" className="mt-1 text-xs text-rose-700">
-                {errorFor('originId')}
-              </p>
-            )}
-          </div>
+          <MunicipalityCombobox
+            id="route-origin"
+            label="From"
+            placeholder="Type a municipality name"
+            value={originId}
+            onChange={setOriginId}
+            options={municipalities}
+            invalid={Boolean(errorFor('originId'))}
+            error={errorFor('originId')}
+          />
 
           <div className="flex justify-center">
             <button
@@ -486,48 +496,16 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
             </button>
           </div>
 
-          <div>
-            <label
-              htmlFor="route-destination"
-              className="block text-xs font-semibold text-slate-600"
-            >
-              To <span className="text-rose-600">*</span>
-            </label>
-            <select
-              id="route-destination"
-              value={destinationId}
-              onChange={(event) => setDestinationId(event.target.value)}
-              aria-invalid={Boolean(errorFor('destinationId'))}
-              aria-describedby={
-                errorFor('destinationId') ? 'route-destination-error' : undefined
-              }
-              className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none"
-            >
-              <option value="">Select destination municipality</option>
-              {ZONES.map((zone) => (
-                <optgroup key={zone} label={zone}>
-                  {municipalities
-                    .filter((municipality) => municipality.district_zone === zone)
-                    .map((municipality) => (
-                      <option
-                        key={municipality.municipality_id}
-                        value={municipality.municipality_id}
-                      >
-                        {municipality.municipality_name}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
-            {errorFor('destinationId') && (
-              <p
-                id="route-destination-error"
-                className="mt-1 text-xs text-rose-700"
-              >
-                {errorFor('destinationId')}
-              </p>
-            )}
-          </div>
+          <MunicipalityCombobox
+            id="route-destination"
+            label="To"
+            placeholder="Type a municipality name"
+            value={destinationId}
+            onChange={setDestinationId}
+            options={municipalities}
+            invalid={Boolean(errorFor('destinationId'))}
+            error={errorFor('destinationId')}
+          />
         </div>
 
         <div className="mt-4">
@@ -739,7 +717,48 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
               </ul>
             )}
 
+            {routeDetailNotFound && (
+              <p className="mb-3 flex items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <Info className="mt-0.5 h-3.5 w-3.5 flex-none" aria-hidden="true" />
+                The linked route was not found in these results. Showing the
+                full result list instead.
+              </p>
+            )}
+
             {hasResults ? (
+              hasRouteDetail ? (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-slate-500 uppercase">
+                      Route detail
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={closeRouteDetail}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:text-teal-700"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Show all results
+                    </button>
+                  </div>
+                  {detailOption && (
+                    <RouteOptionCard
+                      option={detailOption}
+                      onAskChatbot={onOpenChatbotWithQuestion}
+                    />
+                  )}
+                  {detailJourney && (
+                    <TransferJourneyCard
+                      journey={detailJourney}
+                      onAskChatbot={onOpenChatbotWithQuestion}
+                    />
+                  )}
+                  <p className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
+                    This link keeps the original search and this result. Share
+                    the page URL to open the same route again.
+                  </p>
+                </div>
+              ) : (
               <>
                 {result.direct.length > 0 && (
                   <div>
@@ -754,6 +773,7 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
                           option={option}
                           alternative={index > 0}
                           onAskChatbot={onOpenChatbotWithQuestion}
+                          onOpenDetail={openRouteDetail}
                         />
                       ))}
                     </div>
@@ -780,6 +800,7 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
                           key={journey.id}
                           journey={journey}
                           onAskChatbot={onOpenChatbotWithQuestion}
+                          onOpenDetail={openRouteDetail}
                         />
                       ))}
                     </div>
@@ -792,6 +813,7 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
                   that value yet — it is not an estimate.
                 </p>
               </>
+              )
             ) : (
               <EmptyPanel
                 title={
