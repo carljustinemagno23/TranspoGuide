@@ -29,7 +29,10 @@ function parseFlag(value: string | null, fallback: boolean): boolean {
 }
 
 /** Serialise a search query to a query string (including the leading `?`). */
-export function routeQueryToSearch(query: RouteSearchQuery): string {
+export function routeQueryToSearch(
+  query: RouteSearchQuery,
+  routeKey?: string | null
+): string {
   const params = new URLSearchParams();
   if (query.originId) params.set('origin', query.originId);
   if (query.destinationId) params.set('destination', query.destinationId);
@@ -37,7 +40,29 @@ export function routeQueryToSearch(query: RouteSearchQuery): string {
   for (const { key, param } of FILTER_PARAMS) {
     params.set(param, flag(query.filters[key]));
   }
+  if (routeKey) params.set('route', routeKey);
   return `?${params.toString()}`;
+}
+
+/** The linked direct route or transfer journey key from a search string. */
+export function routeDetailFromSearch(search: string): string | null {
+  const value = (new URLSearchParams(search).get('route') ?? '').trim();
+  return value || null;
+}
+
+/**
+ * Set or remove the `route` detail parameter without touching the other URL
+ * parameters. Returns a search string with a leading `?`, or '' when empty.
+ */
+export function setRouteDetailInSearch(
+  search: string,
+  routeKey: string | null
+): string {
+  const params = new URLSearchParams(search);
+  if (routeKey) params.set('route', routeKey);
+  else params.delete('route');
+  const value = params.toString();
+  return value ? `?${value}` : '';
 }
 
 /**
