@@ -13,8 +13,10 @@ const LANG_STORAGE_KEY = 'antique_transit_language_v1';
 
 export default function App() {
   const [activePage, setActivePage] = useState<ActivePage>(() =>
-    routeQueryFromSearch(window.location.search) ||
-    routeDetailFromSearch(window.location.search)
+    Boolean(
+      routeQueryFromSearch(window.location.search) ||
+        routeDetailFromSearch(window.location.search)
+    )
       ? 'routes'
       : 'home'
   );

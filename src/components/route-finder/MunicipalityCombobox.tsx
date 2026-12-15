@@ -15,7 +15,6 @@ interface MunicipalityComboboxProps {
   onChange: (municipalityId: string) => void;
   options: readonly Municipality[];
   invalid?: boolean;
-  describedBy?: string;
   error?: string;
 }
 
@@ -32,12 +31,10 @@ export function MunicipalityCombobox({
   onChange,
   options,
   invalid = false,
-  describedBy,
   error,
 }: MunicipalityComboboxProps) {
   const listboxId = useId();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
   const selected = options.find(
     (municipality) => municipality.municipality_id === value
   );
@@ -45,22 +42,29 @@ export function MunicipalityCombobox({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
+  const selectedName = selected?.municipality_name ?? '';
+
+  const resetInput = () => {
+    setOpen(false);
+    setActiveIndex(-1);
+    setText(selectedName);
+  };
+
   useEffect(() => {
-    setText(selected?.municipality_name ?? '');
-  }, [selected?.municipality_name]);
+    setText(selectedName);
+  }, [selectedName]);
 
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = (event: MouseEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setActiveIndex(-1);
-        setText(selected?.municipality_name ?? '');
+        resetInput();
       }
     };
     document.addEventListener('mousedown', onPointerDown);
     return () => document.removeEventListener('mousedown', onPointerDown);
-  }, [open, selected?.municipality_name]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, selectedName]);
 
   const filtered = useMemo(
     () => searchMunicipalities(options, text),
@@ -85,9 +89,9 @@ export function MunicipalityCombobox({
 
   const selectMunicipality = (municipality: Municipality) => {
     onChange(municipality.municipality_id);
-    setText(municipality.municipality_name);
     setOpen(false);
     setActiveIndex(-1);
+    setText(municipality.municipality_name);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -114,13 +118,12 @@ export function MunicipalityCombobox({
       return;
     }
     if (event.key === 'Escape') {
-      setOpen(false);
-      setActiveIndex(-1);
-      setText(selected?.municipality_name ?? '');
+      resetInput();
     }
   };
 
   const errorId = `${id}-error`;
+  const hasMatches = groups.length > 0;
 
   return (
     <div>
@@ -129,13 +132,12 @@ export function MunicipalityCombobox({
       </label>
       <div ref={containerRef} className="relative">
         <input
-          ref={inputRef}
           id={id}
           type="text"
           role="combobox"
           aria-expanded={open}
           aria-haspopup="listbox"
-          aria-controls={listboxId}
+          aria-controls={open && hasMatches ? listboxId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={
             open && activeIndex >= 0 && flat[activeIndex]
@@ -143,9 +145,7 @@ export function MunicipalityCombobox({
               : undefined
           }
           aria-invalid={invalid}
-          aria-describedby={
-            error ? errorId : describedBy ? describedBy : undefined
-          }
+          aria-describedby={error ? errorId : undefined}
           autoComplete="off"
           value={text}
           placeholder={placeholder}
@@ -157,10 +157,9 @@ export function MunicipalityCombobox({
           }}
           onKeyDown={handleKeyDown}
           onBlur={(event) => {
-            if (containerRef.current?.contains(event.relatedTarget as Node)) return;
-            setOpen(false);
-            setActiveIndex(-1);
-            setText(selected?.municipality_name ?? '');
+            if (!containerRef.current?.contains(event.relatedTarget as Node)) {
+              resetInput();
+            }
           }}
           className={`mt-1.5 h-11 w-full rounded-xl border bg-slate-50 pr-9 pl-3 text-sm font-medium text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none ${
             invalid ? 'border-rose-400' : 'border-slate-300'
@@ -170,19 +169,15 @@ export function MunicipalityCombobox({
           className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400"
           aria-hidden="true"
         />
-        {open && (
-          <ul
-            id={listboxId}
-            role="listbox"
-            aria-label={label}
-            className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
-          >
-            {groups.length === 0 ? (
-              <li role="status" className="px-3 py-2 text-xs text-slate-500">
-                No municipality matches “{text.trim()}”.
-              </li>
-            ) : (
-              groups.map((group) => (
+        {open &&
+          (hasMatches ? (
+            <ul
+              id={listboxId}
+              role="listbox"
+              aria-label={label}
+              className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+            >
+              {groups.map((group) => (
                 <li key={group.zone} role="presentation">
                   <p
                     className="px-3 pt-2 pb-1 text-[10px] font-bold tracking-wide text-slate-400 uppercase"
@@ -236,10 +231,16 @@ export function MunicipalityCombobox({
                     })}
                   </ul>
                 </li>
-              ))
-            )}
-          </ul>
-        )}
+              ))}
+            </ul>
+          ) : (
+            <div
+              role="status"
+              className="absolute z-20 mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500 shadow-lg"
+            >
+              No municipality matches “{text.trim()}”.
+            </div>
+          ))}
       </div>
       {error && (
         <p id={errorId} className="mt-1 text-xs text-rose-700">

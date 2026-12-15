@@ -13,8 +13,6 @@ export const MUNICIPALITY_ZONES = [
   'Island Municipality',
 ] as const;
 
-export type MunicipalityZone = (typeof MUNICIPALITY_ZONES)[number];
-
 function normalize(value: string): string {
   return value
     .toLowerCase()

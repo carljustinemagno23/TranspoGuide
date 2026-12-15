@@ -195,6 +195,7 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
   const timerRef = useRef<number | null>(null);
   const resultsRef = useRef<HTMLHeadingElement | null>(null);
   const detailHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const focusResultsOnPopRef = useRef(false);
 
   useEffect(
     () => () => {
@@ -302,6 +303,13 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
     const onPopState = () => {
       const query = routeQueryFromSearch(window.location.search);
       setRouteKey(routeDetailFromSearch(window.location.search));
+      if (focusResultsOnPopRef.current) {
+        focusResultsOnPopRef.current = false;
+        window.requestAnimationFrame(() => {
+          resultsRef.current?.scrollIntoView({ block: 'start' });
+          resultsRef.current?.focus({ preventScroll: true });
+        });
+      }
       if (!query) {
         if (timerRef.current !== null) window.clearTimeout(timerRef.current);
         setOriginId('');
@@ -372,7 +380,16 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
   const closeRouteDetail = () => {
     setRouteKey(null);
     const search = setRouteDetailInSearch(window.location.search, null);
-    window.history.pushState({}, '', `${window.location.pathname}${search}`);
+    if (window.history.state?.routeDetail) {
+      focusResultsOnPopRef.current = true;
+      window.history.back();
+      return;
+    }
+    window.history.replaceState(
+      { routeQuery: submittedQuery },
+      '',
+      `${window.location.pathname}${search}`
+    );
     window.requestAnimationFrame(() => {
       resultsRef.current?.scrollIntoView({ block: 'start' });
       resultsRef.current?.focus({ preventScroll: true });
