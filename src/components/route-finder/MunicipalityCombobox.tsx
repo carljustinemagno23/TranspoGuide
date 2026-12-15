@@ -74,6 +74,15 @@ export function MunicipalityCombobox({
     groups,
   ]);
 
+  useEffect(() => {
+    if (!open || activeIndex < 0) return;
+    const active = flat[activeIndex];
+    if (!active) return;
+    document
+      .getElementById(`${id}-option-${active.municipality_id}`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, flat, id, open]);
+
   const selectMunicipality = (municipality: Municipality) => {
     onChange(municipality.municipality_id);
     setText(municipality.municipality_name);
@@ -125,6 +134,7 @@ export function MunicipalityCombobox({
           type="text"
           role="combobox"
           aria-expanded={open}
+          aria-haspopup="listbox"
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-activedescendant={
@@ -146,6 +156,12 @@ export function MunicipalityCombobox({
             setActiveIndex(-1);
           }}
           onKeyDown={handleKeyDown}
+          onBlur={(event) => {
+            if (containerRef.current?.contains(event.relatedTarget as Node)) return;
+            setOpen(false);
+            setActiveIndex(-1);
+            setText(selected?.municipality_name ?? '');
+          }}
           className={`mt-1.5 h-11 w-full rounded-xl border bg-slate-50 pr-9 pl-3 text-sm font-medium text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none ${
             invalid ? 'border-rose-400' : 'border-slate-300'
           }`}
@@ -162,7 +178,7 @@ export function MunicipalityCombobox({
             className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
           >
             {groups.length === 0 ? (
-              <li className="px-3 py-2 text-xs text-slate-500">
+              <li role="status" className="px-3 py-2 text-xs text-slate-500">
                 No municipality matches “{text.trim()}”.
               </li>
             ) : (
@@ -198,7 +214,7 @@ export function MunicipalityCombobox({
                               )
                             )
                           }
-                          className={`mx-1 flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-xs font-medium ${
+                          className={`mx-1 flex min-h-11 cursor-pointer items-center justify-between rounded-lg px-2 py-2.5 text-xs font-medium ${
                             active
                               ? 'bg-teal-50 text-teal-900'
                               : isSelected
@@ -208,7 +224,10 @@ export function MunicipalityCombobox({
                         >
                           {municipality.municipality_name}
                           {isSelected && (
-                            <span className="text-[10px] font-semibold text-teal-700">
+                            <span
+                              aria-hidden="true"
+                              className="text-[10px] font-semibold text-teal-700"
+                            >
                               Selected
                             </span>
                           )}

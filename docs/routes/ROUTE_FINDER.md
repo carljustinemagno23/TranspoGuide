@@ -27,7 +27,7 @@ Rules:
 - The first search on page load replaces the URL entry; later searches add a browser history entry.
 - Clear search removes the query string.
 - Unknown parameters are ignored. Missing or invalid filter flags fall back to defaults.
-- The current page navigation in `App.tsx` is state-based. The Route Finder only updates `window.location.search` on its own page.
+- The current page navigation in `App.tsx` is state-based. The Route Finder updates `window.location.search` on its own page, and opening a URL with origin/destination or route parameters starts on the Routes page.
 
 ## Search and filters
 

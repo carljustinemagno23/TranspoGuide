@@ -141,7 +141,7 @@ export function TransferJourneyCard({
             <button
               type="button"
               onClick={() => onOpenDetail(journey.id)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:text-teal-700"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:text-teal-700"
             >
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
               Open direct link
@@ -154,7 +154,7 @@ export function TransferJourneyCard({
                 `How do I travel from ${journey.leg1.origin.municipality_name} to ${journey.leg2.destination.municipality_name} with a transfer at ${journey.transferMunicipality.municipality_name}?`
               )
             }
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100"
           >
             <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
             Ask about this transfer

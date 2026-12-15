@@ -370,7 +370,7 @@ export function RouteOptionCard({
             <button
               type="button"
               onClick={() => onOpenDetail(option.key)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:text-teal-700"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:text-teal-700"
             >
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
               Open direct link
@@ -383,7 +383,7 @@ export function RouteOptionCard({
                 `How can I travel from ${option.origin.municipality_name} to ${option.destination.municipality_name} by ${option.transportType.type_name.toLowerCase()}?`
               )
             }
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100"
           >
             <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
             Ask about this route
