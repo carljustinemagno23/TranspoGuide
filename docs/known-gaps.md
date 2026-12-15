@@ -57,8 +57,8 @@ someone confirms the actual days and times.
 
 - Taxi is `Information unavailable` with 0 routes. The chatbot already answers
   honestly when asked.
-- Tricycle has no route-level record anywhere, so it never appears as an
-  available mode for any municipality (availability is data-driven).
+- Tricycle has one production route but no verified corridor record, so it never
+  appears as a verified mode (availability and the map are data-driven).
 
 ## Terminals
 
@@ -78,6 +78,19 @@ Valderrama. See `docs/data-collection/missing-terminals.csv`.
 
 - 18/18 have `latitude`, `longitude` and `poblacion_barangay` set to `null`.
 - All 18 have a source record, but no coordinate evidence.
+
+## Map layers
+
+- Municipality markers use OSM place/label points as a display fallback. These
+  are **not** poblacion coordinates and do not fill the `null` dataset fields.
+- All 6 supported-mode terminal records lack coordinates, so they render at
+  municipality precision with a dashed marker and a disclosure notice.
+- 0 of 18 supported-mode production routes have `geometry`, so the map draws no
+  route lines; selecting a route highlights its municipalities and lists stops.
+- Landmarks in `nearby_destinations` have no coordinates; the map links them to
+  their municipality instead of placing a pin.
+- Boundaries are a simplified OSM snapshot (2026-12-15), not a cadastral survey,
+  and may include mapped municipal waters. See `docs/MAP.md`.
 
 ## Operators
 

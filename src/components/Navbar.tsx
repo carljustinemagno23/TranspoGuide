@@ -5,6 +5,7 @@ export type ActivePage =
   | 'home'
   | 'transportation'
   | 'routes'
+  | 'map'
   | 'municipalities'
   | 'about';
 
@@ -18,6 +19,7 @@ const NAV_ITEMS: Array<{ id: ActivePage; label: string }> = [
   { id: 'home', label: 'Home' },
   { id: 'transportation', label: 'Transportation' },
   { id: 'routes', label: 'Routes' },
+  { id: 'map', label: 'Map' },
   { id: 'municipalities', label: 'Municipalities' },
   { id: 'about', label: 'About' },
 ];
@@ -46,7 +48,7 @@ export function Navbar({ activePage, onNavigate, onOpenChatbot }: NavbarProps) {
         {/* Zone 2: 5 concise single-line text nav links */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-6 md:flex"
+          className="hidden items-center gap-4 lg:flex lg:gap-6"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activePage === item.id;
@@ -83,7 +85,7 @@ export function Navbar({ activePage, onNavigate, onOpenChatbot }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 md:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -98,7 +100,7 @@ export function Navbar({ activePage, onNavigate, onOpenChatbot }: NavbarProps) {
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
+          className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {

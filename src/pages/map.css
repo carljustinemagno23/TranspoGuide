@@ -1,0 +1,181 @@
+/*
+ * Map presentation styles.
+ *
+ * Leaflet's own stylesheet is imported from `MapCanvas.tsx` so Vite bundles it
+ * with the map chunk. Everything here is presentation only — no page-level
+ * state or data decisions live in CSS.
+ */
+
+.antique-map .leaflet-container {
+  font-family: var(--font-sans);
+  background: #e6f2f7;
+}
+
+/* Soften the OSM tile colours so the data layers read on top. */
+.antique-map .leaflet-tile-pane {
+  filter: saturate(0.82) brightness(1.03);
+}
+
+.antique-map .leaflet-control-attribution {
+  font-size: 9px;
+  background: rgb(255 255 255 / 0.88);
+  color: #475569;
+}
+
+.antique-map .leaflet-control-attribution a {
+  color: #0369a1;
+}
+
+.antique-map .leaflet-control-scale-line {
+  border-color: rgb(71 85 105 / 0.55);
+  background: rgb(255 255 255 / 0.75);
+  font-size: 9px;
+  color: #334155;
+}
+
+.antique-map .leaflet-tooltip {
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.12);
+  padding: 6px 8px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.antique-map-marker-wrapper {
+  background: transparent;
+  border: 0;
+}
+
+/* Municipality label point: small, calm, never confused with a terminal. */
+.antique-map-marker.antique-map-marker--municipality {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid #0f172a;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.35);
+  transform: none;
+}
+
+.antique-map-marker.antique-map-marker--municipality .antique-map-marker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #0f172a;
+}
+
+.antique-map-marker.antique-map-marker--municipality.antique-map-marker--selected {
+  border-color: #0d9488;
+  box-shadow:
+    0 0 0 3px rgb(13 148 136 / 0.25),
+    0 2px 6px rgb(15 23 42 / 0.4);
+}
+
+.antique-map-marker.antique-map-marker--municipality.antique-map-marker--selected
+  .antique-map-marker-dot {
+  background: #0d9488;
+}
+
+/* Transport terminal / pickup marker: pin with the mode glyph. */
+.antique-map-marker {
+  display: grid;
+  grid-template-rows: 1fr;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px 999px 999px 4px;
+  border: 2px solid #ffffff;
+  background: var(--marker-color, #0f766e);
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgb(15 23 42 / 0.3);
+  transform: rotate(-45deg);
+}
+
+.antique-map-marker > svg {
+  width: 19px;
+  height: 19px;
+  transform: rotate(45deg);
+}
+
+.antique-map-marker.antique-map-marker--selected {
+  outline: 3px solid rgb(15 23 42 / 0.35);
+  outline-offset: 1px;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.45);
+}
+
+/* Dashed ring = the record has no exact coordinates. */
+.antique-map-marker.antique-map-marker--approximate {
+  border-style: dashed;
+  border-color: rgb(255 255 255 / 0.95);
+  opacity: 0.92;
+}
+
+.antique-map-marker.antique-map-marker--pending {
+  opacity: 0.62;
+}
+
+.antique-map-endpoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.35);
+  font-size: 10px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.antique-map-endpoint > span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 9px;
+}
+
+.antique-map-endpoint > small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.antique-map-endpoint--origin > span {
+  background: #0f766e;
+}
+
+.antique-map-endpoint--destination > span {
+  background: #0369a1;
+}
+
+.antique-map-endpoint--transfer > span {
+  background: #b45309;
+}
+
+.antique-map-landmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px dashed #b45309;
+  background: rgb(255 251 235 / 0.96);
+  font-size: 10px;
+  font-weight: 600;
+  color: #7c2d12;
+  white-space: nowrap;
+}
+
+.antique-map-landmark > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #b45309;
+}

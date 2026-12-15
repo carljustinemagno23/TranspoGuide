@@ -5,7 +5,10 @@ import { HomePage } from './pages/HomePage';
 import { TransportationPage } from './pages/TransportationPage';
 import { RoutesPage } from './pages/RoutesPage';
 import { MunicipalitiesPage } from './pages/MunicipalitiesPage';
+import { MapPage } from './pages/MapPage';
 import { AboutPage } from './pages/AboutPage';
+import type { MapRouteRequest } from './services/mapService';
+import type { RouteOption } from './services/routeFinderService';
 import type { LanguageCode } from './types/database';
 
 const LANG_STORAGE_KEY = 'antique_transit_language_v1';
@@ -19,6 +22,11 @@ export default function App() {
   const [initialChatPrompt, setInitialChatPrompt] = useState<string | null>(
     null
   );
+  const [mapRequest, setMapRequest] = useState<MapRouteRequest | null>(null);
+  const [routeFinderPreset, setRouteFinderPreset] = useState<{
+    originId: string;
+    destinationId: string;
+  } | null>(null);
   const [language, setLanguage] = useState<LanguageCode>(() => {
     try {
       const saved = localStorage.getItem(LANG_STORAGE_KEY);
@@ -42,6 +50,9 @@ export default function App() {
     if (page !== 'municipalities') {
       setSelectedMunicipalityId(null);
     }
+    if (page !== 'map') {
+      setMapRequest(null);
+    }
   };
 
   const handleSelectMunicipality = (municipalityId: string) => {
@@ -55,6 +66,21 @@ export default function App() {
       setInitialChatPrompt(question);
     }
     setChatbotOpen(true);
+  };
+
+  const handleOpenMap = (request: MapRouteRequest) => {
+    setMapRequest(request);
+    setActivePage('map');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenRouteFinder = (option: RouteOption) => {
+    setRouteFinderPreset({
+      originId: option.fromMunicipalityId,
+      destinationId: option.toMunicipalityId,
+    });
+    setActivePage('routes');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -80,6 +106,18 @@ export default function App() {
         {activePage === 'routes' && (
           <RoutesPage
             onOpenChatbotWithQuestion={(q) => handleOpenChatbot(q)}
+            onOpenMap={handleOpenMap}
+            preset={routeFinderPreset}
+            onPresetConsumed={() => setRouteFinderPreset(null)}
+          />
+        )}
+
+        {activePage === 'map' && (
+          <MapPage
+            request={mapRequest}
+            onClearRequest={() => setMapRequest(null)}
+            onOpenRouteFinder={handleOpenRouteFinder}
+            onAskChatbot={(q) => handleOpenChatbot(q)}
           />
         )}
 
@@ -128,6 +166,13 @@ export default function App() {
               className="cursor-pointer hover:text-sky-900"
             >
               Routes
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavigate('map')}
+              className="cursor-pointer hover:text-sky-900"
+            >
+              Map
             </button>
             <button
               type="button"

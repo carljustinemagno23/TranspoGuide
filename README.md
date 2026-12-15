@@ -72,6 +72,25 @@ times. Kinaray-a responses are community drafts awaiting native-speaker review.
 - [Chatbot rules, intent catalog and testing report](docs/CHATBOT.md)
 - Tests: `src/tests/phase4Chatbot.test.ts` (46 tests)
 
+## Interactive map
+
+The Map page places all 18 municipalities on an OpenStreetMap boundary base and
+overlays only the geography the dataset actually contains. Municipality markers
+are OSM label points (the dataset still has `null` coordinates), terminal records
+without coordinates are shown at municipality precision with a dashed marker and
+an explicit notice, and route lines are drawn only from recorded geometry — which
+currently means no line at all. Modes appear only when a verified production
+corridor exists (jeepneys, buses, ferries today).
+
+The map and the Route Finder hand off to each other: "View on map" opens the
+matching route or transfer, and "Open in Route Finder" pre-selects the
+municipalities. The boundary snapshot is fetched once from OSM via Nominatim and
+stored under ODbL; OSM attribution is rendered on the map and the community tile
+service is documented as low-volume only.
+
+- [Mapping decision, provenance, tile policy and honesty rules](docs/MAP.md)
+- Tests: `src/tests/phase5Map.test.ts` (35 tests)
+
 ## Data model
 
 Datasets live in `src/data/*.json` and follow **schema v2**, which records three

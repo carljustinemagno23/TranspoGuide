@@ -6,6 +6,7 @@ import {
   CircleHelp,
   Info,
   Loader2,
+  Map as MapIcon,
   MapPin,
   RotateCcw,
   Search,
@@ -29,9 +30,13 @@ import {
 import { RouteOptionCard } from '../components/route-finder/RouteOptionCard';
 import { TransferJourneyCard } from '../components/route-finder/TransferJourneyCard';
 import { TransportTypeIcon } from '../components/route-finder/TransportTypeIcon';
+import type { MapRouteRequest } from '../services/mapService';
 
 interface RoutesPageProps {
   onOpenChatbotWithQuestion: (question: string) => void;
+  onOpenMap: (request: MapRouteRequest) => void;
+  preset?: { originId: string; destinationId: string } | null;
+  onPresetConsumed?: () => void;
 }
 
 type SearchPhase = 'idle' | 'loading' | 'ready' | 'invalid' | 'error';
@@ -167,7 +172,12 @@ function FiltersPanel({
   );
 }
 
-export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
+export function RoutesPage({
+  onOpenChatbotWithQuestion,
+  onOpenMap,
+  preset = null,
+  onPresetConsumed,
+}: RoutesPageProps) {
   const [originId, setOriginId] = useState('');
   const [destinationId, setDestinationId] = useState('');
   const [transportationTypeId, setTransportationTypeId] = useState('all');
@@ -183,6 +193,7 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
 
   const timerRef = useRef<number | null>(null);
   const resultsRef = useRef<HTMLHeadingElement | null>(null);
+  const presetKey = useRef<string | null>(null);
 
   useEffect(
     () => () => {
@@ -294,6 +305,32 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
     setDestinationId(destination);
     executeSearch({ ...draftQuery, originId: origin, destinationId: destination });
   };
+
+  // Hand-off from the map: open the finder with the municipalities already
+  // chosen and the recorded corridor search running.
+  useEffect(() => {
+    if (!preset) {
+      presetKey.current = null;
+      return;
+    }
+    const key = `${preset.originId}->${preset.destinationId}`;
+    if (presetKey.current === key) return;
+    presetKey.current = key;
+    setOriginId(preset.originId);
+    setDestinationId(preset.destinationId);
+    setTransportationTypeId('all');
+    setFilters(DEFAULT_FILTERS);
+    executeSearch({
+      originId: preset.originId,
+      destinationId: preset.destinationId,
+      transportationTypeId: 'all',
+      filters: DEFAULT_FILTERS,
+    });
+    onPresetConsumed?.();
+    // `executeSearch` is intentionally read from the current render; the ref
+    // guard keeps a single run per hand-off.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preset]);
 
   const loadCorridor = (option: RouteOption) => {
     if (phase === 'loading') return;
@@ -651,6 +688,25 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
                   ? ` · ${result.meta.hiddenByFilters} hidden by filters`
                   : ''}
               </p>
+              {result.query.originId !== result.query.destinationId && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenMap({
+                      originId: result.query.originId,
+                      destinationId: result.query.destinationId,
+                      transportationTypeId:
+                        result.query.transportationTypeId === 'all'
+                          ? undefined
+                          : result.query.transportationTypeId,
+                    })
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+                >
+                  <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  View this search on the map
+                </button>
+              )}
             </div>
 
             {availableModes.length > 0 && (
@@ -688,6 +744,13 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
                           option={option}
                           alternative={index > 0}
                           onAskChatbot={onOpenChatbotWithQuestion}
+                          onOpenMap={(selected) =>
+                            onOpenMap({
+                              originId: selected.fromMunicipalityId,
+                              destinationId: selected.toMunicipalityId,
+                              routeId: selected.route.route_id,
+                            })
+                          }
                         />
                       ))}
                     </div>
@@ -714,6 +777,16 @@ export function RoutesPage({ onOpenChatbotWithQuestion }: RoutesPageProps) {
                           key={journey.id}
                           journey={journey}
                           onAskChatbot={onOpenChatbotWithQuestion}
+                          onOpenMap={(selected) =>
+                            onOpenMap({
+                              originId: selected.leg1.fromMunicipalityId,
+                              destinationId: selected.leg2.toMunicipalityId,
+                              transferRouteIds: [
+                                selected.leg1.route.route_id,
+                                selected.leg2.route.route_id,
+                              ],
+                            })
+                          }
                         />
                       ))}
                     </div>

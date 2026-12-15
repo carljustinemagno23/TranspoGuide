@@ -2,6 +2,7 @@ import {
   Building2,
   CalendarClock,
   Clock,
+  Map as MapIcon,
   MapPin,
   MessageSquare,
   Route as RouteIcon,
@@ -21,6 +22,7 @@ interface RouteOptionCardProps {
   option: RouteOption;
   alternative?: boolean;
   onAskChatbot: (question: string) => void;
+  onOpenMap?: (option: RouteOption) => void;
 }
 
 const INFO_STYLES: Record<
@@ -239,6 +241,7 @@ export function RouteOptionCard({
   option,
   alternative = false,
   onAskChatbot,
+  onOpenMap,
 }: RouteOptionCardProps) {
   const missingDetails =
     option.travelTimeMinutes === null ||
@@ -362,7 +365,17 @@ export function RouteOptionCard({
           </div>
         </details>
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          {onOpenMap && (
+            <button
+              type="button"
+              onClick={() => onOpenMap(option)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+            >
+              <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              View on map
+            </button>
+          )}
           <button
             type="button"
             onClick={() =>
