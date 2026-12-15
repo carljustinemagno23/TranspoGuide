@@ -17,6 +17,8 @@ export const verificationStateSchema = z.enum([
   'Pending verification',
   'Unverified',
   'Outdated',
+  'Rejected',
+  'Needs re-verification',
   'Not applicable',
 ]);
 
