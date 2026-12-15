@@ -3,12 +3,43 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import apiHandler from './netlify/functions/api';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      // Serves the Netlify Function locally under /api so `npm run dev` and the
+      // static build can use the same endpoint paths as production.
+      {
+        name: 'local-data-api',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (
+              !req.url ||
+              (req.url !== '/api' &&
+                !req.url.startsWith('/api/') &&
+                !req.url.startsWith('/api?'))
+            ) {
+              next();
+              return;
+            }
+            const request = new Request(new URL(req.url, 'http://localhost'), {
+              method: req.method ?? 'GET',
+            });
+            void apiHandler(request)
+              .then(async (response) => {
+                res.statusCode = response.status;
+                response.headers.forEach((value, key) =>
+                  res.setHeader(key, value)
+                );
+                res.end(await response.text());
+              })
+              .catch(next);
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

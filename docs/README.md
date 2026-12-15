@@ -9,6 +9,7 @@
 | [DATA_COLLECTION.md](./DATA_COLLECTION.md) | Geographic fieldwork templates and collection rules |
 | [ROUTE_FINDER.md](./ROUTE_FINDER.md) | Phase 3 route matching, transfers, filters and missing-data rules |
 | [CHATBOT.md](./CHATBOT.md) | Phase 4 intent catalog, keyword/synonym dictionary, multilingual responses, matching pipeline, database integration, UI and testing report |
+| [api/DATA_API.md](./api/DATA_API.md) | Read-only Netlify Function data API: endpoints, filters, local use and deploy notes |
 | [known-gaps.md](./known-gaps.md) | Exactly what the dataset does not know yet |
 | [data-collection/](./data-collection/) | CSV templates: municipality coordinates, terminal coordinates, municipalities without terminals |
 | [preview/](./preview/) | Interactive design previews (route finder) |

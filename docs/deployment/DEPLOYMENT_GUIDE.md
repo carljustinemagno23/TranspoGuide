@@ -2,7 +2,7 @@
 
 ## Target
 
-Static Vite single-page app deployed on Netlify. No server and no API key are required. The chatbot is deterministic and runs in the browser.
+Static Vite single-page app deployed on Netlify with one read-only Netlify Function for the data API (`/api`). No API key is required. The chatbot is deterministic and runs in the browser.
 
 ## Local build
 
@@ -18,7 +18,7 @@ Build output goes to `dist/`.
 
 ## Netlify
 
-`netlify.toml` sets the build command, publish directory, Node version, SPA fallback and cache headers.
+`netlify.toml` sets the build command, publish directory, Node version, SPA fallback and cache headers. It also rewrites `/api` and `/api/*` to `/.netlify/functions/api` before the SPA fallback rule. Netlify picks up the function from `netlify/functions/` automatically. See [the Data API guide](../api/DATA_API.md).
 
 1. Netlify → Add new site → Import an existing project → GitHub → `carljustinemagno23/TranspoGuide`.
 2. Keep the detected settings; `netlify.toml` overrides them.
@@ -42,3 +42,5 @@ Build output goes to `dist/`.
 2. Run a Route Finder search and refresh the URL.
 3. Ask the chatbot a route, fare and schedule question.
 4. Confirm missing information is labelled, not estimated.
+5. Open `https://<your-site>/api/health` and confirm `status` is `ok` and `errors` is `0`.
+6. Open `https://<your-site>/api/routes?origin=MUN-12&destination=MUN-06` and confirm routes return.

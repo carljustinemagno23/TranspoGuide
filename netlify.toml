@@ -5,6 +5,20 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Data API (Netlify Function). These rules must come before the SPA fallback,
+# because redirect rules are checked from top to bottom and the first match wins.
+[[redirects]]
+  from = "/api"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
 # Single-page app: serve index.html for any path that isn't a real file.
 # Static assets still win, so hashed JS/CSS and images are served normally.
 [[redirects]]

@@ -21,8 +21,9 @@ the browser.
 
 ## Deploy on Netlify
 
-The site is a static Vite SPA. `netlify.toml` already sets the build command,
-output directory, Node version, SPA fallback, and cache headers.
+The site is a static Vite SPA plus one read-only Netlify Function for the data
+API (`/api`). `netlify.toml` already sets the build command, output directory,
+Node version, SPA fallback, API rewrites, and cache headers.
 
 1. Netlify → **Add new site** → **Import an existing project** → GitHub →
    `carljustinemagno23/TranspoGuide`
@@ -30,6 +31,15 @@ output directory, Node version, SPA fallback, and cache headers.
 3. **Deploy** — every push to `main` redeploys automatically
 
 Build locally to verify before pushing: `npm run build` (output in `dist/`).
+
+## Data API
+
+The Netlify Function `netlify/functions/api.ts` serves the validated dataset as
+read-only JSON at `/api/health`, `/api/municipalities`, `/api/routes`,
+`/api/fares`, `/api/schedules` and more. `npm run dev` serves the same `/api`
+paths locally. The website still uses its bundled data copy.
+
+See [docs/api/DATA_API.md](docs/api/DATA_API.md) for endpoints and deploy notes.
 
 ## Checks
 
