@@ -9,8 +9,9 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/tests/phase2.test.ts src/tests/routeFinder.test.ts src/tests/chatbotAndDb.test.ts src/tests/phase4Chatbot.test.ts",
+    "test": "tsx --test src/tests/phase2.test.ts src/tests/phase5Data.test.ts src/tests/routeFinder.test.ts src/tests/chatbotAndDb.test.ts src/tests/phase4Chatbot.test.ts",
     "validate:data": "tsx scripts/validate-data.ts",
+    "report:data": "tsx scripts/data-completeness-report.ts",
     "migrate:v2": "node scripts/migrate-v2.mjs"
   },
   "dependencies": {
