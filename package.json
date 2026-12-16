@@ -9,10 +9,11 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/tests/phase2.test.ts src/tests/phase5Data.test.ts src/tests/phase6RouteUrl.test.ts src/tests/phase6RouteEnhancements.test.ts src/tests/dataApi.test.ts src/tests/phase7Chatbot.test.ts src/tests/routeFinder.test.ts src/tests/chatbotAndDb.test.ts src/tests/phase4Chatbot.test.ts src/tests/supabaseClient.test.ts",
+    "test": "tsx --test src/tests/phase2.test.ts src/tests/phase5Data.test.ts src/tests/phase6RouteUrl.test.ts src/tests/phase6RouteEnhancements.test.ts src/tests/dataApi.test.ts src/tests/phase7Chatbot.test.ts src/tests/routeFinder.test.ts src/tests/chatbotAndDb.test.ts src/tests/phase4Chatbot.test.ts src/tests/supabaseClient.test.ts src/tests/phase8DatabaseFoundation.test.ts",
     "validate:data": "tsx scripts/validate-data.ts",
     "report:data": "tsx scripts/data-completeness-report.ts",
-    "migrate:v2": "node scripts/migrate-v2.mjs"
+    "migrate:v2": "node scripts/migrate-v2.mjs",
+    "migrate:supabase": "tsx scripts/migrate-to-supabase.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

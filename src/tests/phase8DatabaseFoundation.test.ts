@@ -1,0 +1,69 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadSourceData, toRows, generateSeedSql } from '../../scripts/migrate-to-supabase.ts';
+
+test('Phase 8.2: transform preserves record counts', () => {
+  const rows = toRows(loadSourceData());
+  assert.equal(rows.data_sources.length, 5);
+  assert.equal(rows.municipalities.length, 18);
+  assert.equal(rows.transportation_types.length, 6);
+  assert.equal(rows.operators.length, 7);
+  assert.equal(rows.routes.length, 22);
+  assert.equal(rows.schedules.length, 6);
+  assert.equal(rows.fares.length, 4);
+  assert.equal(rows.terminals.length, 8);
+  assert.equal(rows.faqs.length, 14);
+  assert.equal(rows.dataset_versions.length, 1);
+});
+
+test('Phase 8.2: route_stops flattened with preserved sequences', () => {
+  const rows = toRows(loadSourceData());
+  const bundle = loadSourceData();
+  const expected = bundle.transportRecords.routes.reduce(
+    (n: number, r: any) => n + (r.stops?.length ?? 0),
+    0
+  );
+  assert.equal(rows.route_stops.length, expected);
+  // every stop references an existing route
+  const routeIds = new Set(rows.routes.map((r: any) => r.route_id));
+  for (const s of rows.route_stops) assert.ok(routeIds.has(s.route_id));
+});
+
+test('Phase 8.2: original IDs preserved', () => {
+  const bundle = loadSourceData();
+  const rows = toRows(bundle);
+  const srcIds = new Set(bundle.municipalities.map((m: any) => m.municipality_id));
+  const dbIds = new Set(rows.municipalities.map((m: any) => m.municipality_id));
+  assert.deepEqual(srcIds, dbIds);
+  const srcRouteIds = new Set(bundle.transportRecords.routes.map((r: any) => r.route_id));
+  const dbRouteIds = new Set(rows.routes.map((r: any) => r.route_id));
+  assert.deepEqual(srcRouteIds, dbRouteIds);
+});
+
+test('Phase 8.2: verification states preserved verbatim', () => {
+  const bundle = loadSourceData();
+  const rows = toRows(bundle);
+  const srcRoute = bundle.transportRecords.routes[0];
+  const dbRoute = rows.routes.find((r: any) => r.route_id === srcRoute.route_id)!;
+  assert.equal(dbRoute.corridor_status, srcRoute.verification.corridor.status);
+  assert.equal(dbRoute.operational_status, srcRoute.verification.operational.status);
+  assert.equal(dbRoute.tariff_status, srcRoute.verification.tariff.status);
+});
+
+test('Phase 8.2: SQL seed generator is well-formed', () => {
+  const rows = toRows(loadSourceData());
+  const sql = generateSeedSql(rows);
+  assert.match(sql, /^-- TranspoGuide seed data/);
+  assert.ok(sql.includes('begin;'));
+  assert.ok(sql.includes('commit;'));
+  assert.ok(sql.includes('insert into municipalities'));
+  assert.ok(sql.includes('insert into routes'));
+});
+
+test('Phase 8.2: no service-role key in frontend client', async () => {
+  // sanity: supabaseClient only reads VITE_ vars
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/services/supabaseClient.ts', 'utf8');
+  assert.ok(!src.includes('SERVICE_ROLE'));
+  assert.ok(!src.includes('service_role'));
+});

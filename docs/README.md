@@ -11,6 +11,9 @@
 | [CHATBOT.md](./CHATBOT.md) | Phase 4 intent catalog, keyword/synonym dictionary, multilingual responses, matching pipeline, database integration, UI and testing report |
 | [api/DATA_API.md](./api/DATA_API.md) | Read-only Netlify Function data API: endpoints, filters, local use and deploy notes |
 | [supabase/SETUP.md](./supabase/SETUP.md) | Phase 8.1 Supabase connection: env vars, project, client, security rules |
+| [database/SCHEMA_DESIGN.md](./database/SCHEMA_DESIGN.md) | Phase 8.2 normalized PostgreSQL schema design |
+| [database/ROLLBACK.md](./database/ROLLBACK.md) | Phase 8.2 schema and data rollback |
+| [database/MIGRATION_VALIDATION_REPORT.md](./database/MIGRATION_VALIDATION_REPORT.md) | Phase 8.2 migration validation report |
 | [known-gaps.md](./known-gaps.md) | Exactly what the dataset does not know yet |
 | [data-collection/](./data-collection/) | CSV templates: municipality coordinates, terminal coordinates, municipalities without terminals |
 | [preview/](./preview/) | Interactive design previews (route finder) |

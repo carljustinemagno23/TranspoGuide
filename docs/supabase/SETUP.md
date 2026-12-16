@@ -41,3 +41,12 @@ made.
 2. Run `npm run dev`.
 3. The app starts normally; Supabase is configured when `isSupabaseConfigured()`
    returns `true`. With no values set, it stays `false` and uses bundled data.
+
+## Migrations (Phase 8.2)
+
+- Schema: `supabase/migrations/0001_initial_schema.sql`
+- Seed data: run `npx tsx scripts/migrate-to-supabase.ts` (requires
+  `SUPABASE_SERVICE_ROLE_KEY`). Use `--dry-run` first.
+- A reviewable seed file can be generated with `--sql-out supabase/seed/seed_data.sql`.
+
+See `docs/database/SCHEMA_DESIGN.md` and `docs/database/ROLLBACK.md`.
