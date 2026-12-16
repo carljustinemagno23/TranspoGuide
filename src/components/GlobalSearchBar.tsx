@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, X, ArrowRight, MapPin, Bus, Route as RouteIcon, HelpCircle } from 'lucide-react';
 import { performGlobalSearch } from '../services/searchService';
 import { VerificationLabel } from './VerificationLabel';
+import { VerificationBadges } from './VerificationBadges';
 import type { LanguageCode } from '../types/database';
 
 interface GlobalSearchBarProps {
@@ -162,7 +163,7 @@ export function GlobalSearchBar({
                             {r.route.route_description}
                           </p>
                         </div>
-                        <VerificationLabel status={r.route.verification_status} />
+                        <VerificationBadges verification={r.route.verification} />
                       </button>
                     ))}
                   </div>

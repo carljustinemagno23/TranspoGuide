@@ -5,42 +5,72 @@
       "operator_name": "Provincial Coastal Highway Bus Operators (Antique Corridor)",
       "transportation_type_id": "TYPE-BUS",
       "contact_information": "Confirm dispatch details at San Jose de Buenavista terminal",
-      "verification_status": "Verified"
+      "verification_status": "Verified",
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "operator_id": "OP-VAN-NORTH",
       "operator_name": "Northern Antique UV / Commuter Van Cooperatives",
       "transportation_type_id": "TYPE-VAN",
       "contact_information": "Information unavailable — inquire at designated van bays",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "operator_id": "OP-JEEP-LOCAL",
       "operator_name": "Antique Inter-Municipal Jeepney Associations",
       "transportation_type_id": "TYPE-JEEPNEY",
       "contact_information": "Information unavailable — inquire at municipal public market loading areas",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "operator_id": "OP-TRIKE-MUN",
       "operator_name": "Municipal Franchised Tricycle Operators & Drivers Associations (TODA)",
       "transportation_type_id": "TYPE-TRICYCLE",
       "contact_information": "Regulated by respective Municipal Local Government Units",
-      "verification_status": "Verified"
+      "verification_status": "Verified",
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "operator_id": "OP-CULASI-BOAT",
       "operator_name": "Culasi Municipal Tourism & Registered Boatmen Association",
       "transportation_type_id": "TYPE-FERRY",
       "contact_information": "Register in person at Culasi Tourism Assistance Desk / Seaport",
-      "verification_status": "Verified"
+      "verification_status": "Verified",
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "operator_id": "OP-CALUYA-SEA",
       "operator_name": "Caluya-Lipata Passenger Sea Craft Operators",
       "transportation_type_id": "TYPE-FERRY",
       "contact_information": "Subject to Lipata Port & Philippine Coast Guard clearance",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "operator_id": "OP-DEMO-01",
@@ -48,7 +78,12 @@
       "transportation_type_id": "TYPE-VAN",
       "contact_information": "Sample demonstration entry only — not an active operator contact",
       "verification_status": "Pending verification",
-      "is_sample_demo": true
+      "is_sample_demo": true,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     }
   ],
   "routes": [
@@ -63,7 +98,69 @@
       "dropoff_location": "Culasi Poblacion highway stop / terminal area",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Culasi",
+          "municipality_id": "MUN-06",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": null,
+            "notes": "Migrated from the v1 fare record for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-CUL-VAN",
@@ -76,7 +173,69 @@
       "dropoff_location": "Culasi Poblacion town center",
       "availability_status": "Pending verification",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Culasi",
+          "municipality_id": "MUN-06",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": null
     },
     {
       "route_id": "RTE-SJB-SIB-JEEP",
@@ -89,7 +248,69 @@
       "dropoff_location": "Sibalom Public Market / Poblacion center",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Sibalom",
+          "municipality_id": "MUN-15",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": null,
+            "notes": "Migrated from the v1 fare record for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-SIB-TRIKE",
@@ -102,7 +323,69 @@
       "dropoff_location": "Sibalom Poblacion (confirm boundary rules with driver)",
       "availability_status": "Pending verification",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Sibalom",
+          "municipality_id": "MUN-15",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": null
     },
     {
       "route_id": "RTE-SJB-PAN-BUS",
@@ -115,7 +398,69 @@
       "dropoff_location": "Pandan Poblacion / public market highway stop",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Pandan",
+          "municipality_id": "MUN-10",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-TIB-BUS",
@@ -128,7 +473,69 @@
       "dropoff_location": "Tibiao Poblacion highway stop (connect via tricycle for interior waterfalls/kawa baths)",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Tibiao",
+          "municipality_id": "MUN-16",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-20"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-20"
     },
     {
       "route_id": "RTE-SJB-HAM-JEEP",
@@ -141,7 +548,69 @@
       "dropoff_location": "Hamtic Poblacion / highway stops",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Hamtic",
+          "municipality_id": "MUN-07",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-ANI-BUS",
@@ -154,7 +623,69 @@
       "dropoff_location": "Anini-y Poblacion / Sira-an highway stop",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Anini-y",
+          "municipality_id": "MUN-01",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-20"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-20"
     },
     {
       "route_id": "RTE-SJB-TOF-JEEP",
@@ -167,7 +698,69 @@
       "dropoff_location": "Tobias Fornier Poblacion / Public Market",
       "availability_status": "Pending verification",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Tobias Fornier",
+          "municipality_id": "MUN-17",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": null
     },
     {
       "route_id": "RTE-SJB-BEL-JEEP",
@@ -180,7 +773,69 @@
       "dropoff_location": "Belison Poblacion / highway plaza",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Belison",
+          "municipality_id": "MUN-03",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-PAT-BUS",
@@ -193,7 +848,69 @@
       "dropoff_location": "Patnongon Poblacion highway stop",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Patnongon",
+          "municipality_id": "MUN-11",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-BUG-BUS",
@@ -206,7 +923,69 @@
       "dropoff_location": "Bugasong Poblacion / highway junction",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Bugasong",
+          "municipality_id": "MUN-04",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-LAU-BUS",
@@ -219,7 +998,69 @@
       "dropoff_location": "Laua-an Poblacion highway stop",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Laua-an",
+          "municipality_id": "MUN-08",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-BAR-BUS",
@@ -232,7 +1073,69 @@
       "dropoff_location": "Barbaza Poblacion highway stop",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Barbaza",
+          "municipality_id": "MUN-02",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-SEB-BUS",
@@ -245,7 +1148,69 @@
       "dropoff_location": "Sebaste Poblacion highway stop",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Sebaste",
+          "municipality_id": "MUN-14",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-25"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LTFRB-R6",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-25"
     },
     {
       "route_id": "RTE-SJB-LIB-BUS",
@@ -258,7 +1223,69 @@
       "dropoff_location": "Libertad Poblacion highway stop",
       "availability_status": "Pending verification",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Libertad",
+          "municipality_id": "MUN-09",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": null
     },
     {
       "route_id": "RTE-SIB-SNR-JEEP",
@@ -271,7 +1298,69 @@
       "dropoff_location": "San Remigio Poblacion (further upland barangays such as Aningalan require local arrangement/transfer)",
       "availability_status": "Operational (Reported)",
       "verification_status": "Verified",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "Sibalom",
+          "municipality_id": "MUN-15",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "San Remigio",
+          "municipality_id": "MUN-13",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-20"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-20"
     },
     {
       "route_id": "RTE-BUG-VAL-JEEP",
@@ -284,7 +1373,69 @@
       "dropoff_location": "Valderrama Poblacion",
       "availability_status": "Pending verification",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "Bugasong",
+          "municipality_id": "MUN-04",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Valderrama",
+          "municipality_id": "MUN-18",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": null
     },
     {
       "route_id": "RTE-CUL-MAL-FERRY",
@@ -297,7 +1448,69 @@
       "dropoff_location": "Mararison (Malalison) Island shoreline landing",
       "availability_status": "Seasonal / Weather-dependent",
       "verification_status": "Verified",
-      "source_id": "SRC-CULASI-TOURISM"
+      "source_id": "SRC-CULASI-TOURISM",
+      "direction": "intra_municipality",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "Culasi",
+          "municipality_id": "MUN-06",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Mararison (Malalison) Island shoreline landing",
+          "municipality_id": "MUN-06",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-CULASI-TOURISM",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-22"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-CULASI-TOURISM",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": null,
+            "notes": "Migrated from the v1 fare record for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-22"
     },
     {
       "route_id": "RTE-CUL-CAL-FERRY",
@@ -310,7 +1523,69 @@
       "dropoff_location": "Caluya Island port / designated landing",
       "availability_status": "Seasonal / Weather-dependent",
       "verification_status": "Verified",
-      "source_id": "SRC-CALUYA-PORT"
+      "source_id": "SRC-CALUYA-PORT",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "Culasi",
+          "municipality_id": "MUN-06",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Caluya",
+          "municipality_id": "MUN-05",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Verified",
+          "evidence": {
+            "source_id": "SRC-CALUYA-PORT",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": "2026-11-22"
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-CALUYA-PORT",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": "2026-11-22"
     },
     {
       "route_id": "RTE-PAN-LIB-VAN",
@@ -323,7 +1598,69 @@
       "dropoff_location": "Libertad Poblacion",
       "availability_status": "Pending verification",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "Pandan",
+          "municipality_id": "MUN-10",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Libertad",
+          "municipality_id": "MUN-09",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-LGU-ANTIQUE",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Unverified",
+          "evidence": {
+            "source_id": null,
+            "notes": "No fare record exists for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": null
     },
     {
       "route_id": "RTE-DEMO-01",
@@ -337,7 +1674,69 @@
       "availability_status": "Pending verification",
       "verification_status": "Pending verification",
       "source_id": "SRC-DEMO-ONLY",
-      "is_sample_demo": true
+      "is_sample_demo": true,
+      "direction": "origin_to_destination",
+      "stops": [
+        {
+          "sequence": 1,
+          "name": "San Jose de Buenavista",
+          "municipality_id": "MUN-12",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "origin"
+        },
+        {
+          "sequence": 2,
+          "name": "Tibiao",
+          "municipality_id": "MUN-16",
+          "barangay": null,
+          "latitude": null,
+          "longitude": null,
+          "kind": "destination"
+        }
+      ],
+      "distance_km": null,
+      "travel_time_min": null,
+      "frequency": null,
+      "origin_barangay": null,
+      "destination_barangay": null,
+      "origin_latitude": null,
+      "origin_longitude": null,
+      "destination_latitude": null,
+      "destination_longitude": null,
+      "geometry": null,
+      "verification": {
+        "corridor": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-DEMO-ONLY",
+            "notes": "Migrated from v1 route verification_status.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "operational": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": "SRC-DEMO-ONLY",
+            "notes": "v1 did not separate operational verification (mode, operator, boarding, drop-off, direction, stops, schedule). Kept pending until field verification.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        },
+        "tariff": {
+          "status": "Pending verification",
+          "evidence": {
+            "source_id": null,
+            "notes": "Migrated from the v1 fare record for this route.",
+            "verified_by": null,
+            "verified_on": null
+          }
+        }
+      },
+      "verified_by": null,
+      "verified_on": null
     }
   ],
   "schedules": [
@@ -346,55 +1745,145 @@
       "route_id": "RTE-SJB-CUL-BUS",
       "operator_id": "OP-PROV-BUS",
       "departure_time": "Not yet verified (daytime coastal trips operate periodically; confirm exact dispatch at terminal)",
-      "operating_days": "Daily (subject to operator dispatch)",
+      "operating_days": [],
       "availability_status": "Operational (Reported)",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "operating_days_note": "Daily (subject to operator dispatch)",
+      "departure_times": [],
+      "first_departure": null,
+      "last_departure": null,
+      "departure_frequency": null,
+      "seasonal_availability": null,
+      "verification": {
+        "status": "Pending verification",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 schedule verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     },
     {
       "schedule_id": "SCH-SJB-CUL-VAN",
       "route_id": "RTE-SJB-CUL-VAN",
       "operator_id": "OP-VAN-NORTH",
       "departure_time": "Information unavailable (van trips typically depart upon passenger fill-up)",
-      "operating_days": "Pending verification",
+      "operating_days": [],
       "availability_status": "Pending verification",
-      "verification_status": "Information unavailable"
+      "verification_status": "Information unavailable",
+      "operating_days_note": "Pending verification",
+      "departure_times": [],
+      "first_departure": null,
+      "last_departure": null,
+      "departure_frequency": null,
+      "seasonal_availability": null,
+      "verification": {
+        "status": "Unverified",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 schedule verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     },
     {
       "schedule_id": "SCH-SJB-SIB-JEEP",
       "route_id": "RTE-SJB-SIB-JEEP",
       "operator_id": "OP-JEEP-LOCAL",
       "departure_time": "Not yet verified (regular daytime intervals; confirm at market loading zone)",
-      "operating_days": "Monday to Sunday (reduced late evening service)",
+      "operating_days": [],
       "availability_status": "Operational (Reported)",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "operating_days_note": "Monday to Sunday (reduced late evening service)",
+      "departure_times": [],
+      "first_departure": null,
+      "last_departure": null,
+      "departure_frequency": null,
+      "seasonal_availability": null,
+      "verification": {
+        "status": "Pending verification",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 schedule verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     },
     {
       "schedule_id": "SCH-CUL-MAL-FERRY",
       "route_id": "RTE-CUL-MAL-FERRY",
       "operator_id": "OP-CULASI-BOAT",
       "departure_time": "Daytime departures upon registration and Coast Guard sea-weather clearance",
-      "operating_days": "Daily (weather permitting)",
+      "operating_days": [],
       "availability_status": "Seasonal / Weather-dependent",
-      "verification_status": "Verified"
+      "verification_status": "Verified",
+      "operating_days_note": "Daily (weather permitting)",
+      "departure_times": [],
+      "first_departure": null,
+      "last_departure": null,
+      "departure_frequency": null,
+      "seasonal_availability": null,
+      "verification": {
+        "status": "Verified",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 schedule verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     },
     {
       "schedule_id": "SCH-CUL-CAL-FERRY",
       "route_id": "RTE-CUL-CAL-FERRY",
       "operator_id": "OP-CALUYA-SEA",
       "departure_time": "Not yet verified — confirm sailing schedule directly with Lipata Port & Coast Guard",
-      "operating_days": "Weather-dependent / designated sailing days",
+      "operating_days": [],
       "availability_status": "Seasonal / Weather-dependent",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "operating_days_note": "Weather-dependent / designated sailing days",
+      "departure_times": [],
+      "first_departure": null,
+      "last_departure": null,
+      "departure_frequency": null,
+      "seasonal_availability": null,
+      "verification": {
+        "status": "Pending verification",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 schedule verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     },
     {
       "schedule_id": "SCH-DEMO-01",
       "route_id": "RTE-DEMO-01",
       "operator_id": "OP-DEMO-01",
       "departure_time": "[Sample Demo] 06:30 AM, 09:00 AM, 01:30 PM",
-      "operating_days": "[Sample Demo] Monday–Saturday",
+      "operating_days": [],
       "availability_status": "Pending verification",
       "verification_status": "Pending verification",
-      "is_sample_demo": true
+      "is_sample_demo": true,
+      "operating_days_note": "[Sample Demo] Monday–Saturday",
+      "departure_times": [],
+      "first_departure": null,
+      "last_departure": null,
+      "departure_frequency": null,
+      "seasonal_availability": null,
+      "verification": {
+        "status": "Pending verification",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 schedule verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     }
   ],
   "fares": [
@@ -405,7 +1894,23 @@
       "fare_amount": "Not yet verified (varies by air-conditioned vs ordinary unit and LTFRB tariff)",
       "fare_type": "Regular / Student / Senior / PWD discount under LTFRB guidelines",
       "effective_date": "Pending verification",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "amount": null,
+      "currency": null,
+      "fare_matrix": null,
+      "passenger_categories": [],
+      "discount_conditions": [],
+      "source_id": null,
+      "verification_date": null,
+      "verification": {
+        "status": "Pending verification",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 fare verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     },
     {
       "fare_id": "FARE-SJB-SIB-JEEP",
@@ -414,7 +1919,23 @@
       "fare_amount": "Not yet verified (confirm current approved PUJ fare matrix at boarding point)",
       "fare_type": "Standard PUJ distance fare",
       "effective_date": "Pending verification",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "amount": null,
+      "currency": null,
+      "fare_matrix": null,
+      "passenger_categories": [],
+      "discount_conditions": [],
+      "source_id": null,
+      "verification_date": null,
+      "verification": {
+        "status": "Pending verification",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 fare verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     },
     {
       "fare_id": "FARE-CUL-MAL-FERRY",
@@ -423,7 +1944,23 @@
       "fare_amount": "Not yet verified (chartered/shared boat rates and environmental fees posted at Culasi Tourism Desk)",
       "fare_type": "Tourism motorbanca rate + municipal environmental fee",
       "effective_date": "Pending verification",
-      "verification_status": "Pending verification"
+      "verification_status": "Pending verification",
+      "amount": null,
+      "currency": null,
+      "fare_matrix": null,
+      "passenger_categories": [],
+      "discount_conditions": [],
+      "source_id": null,
+      "verification_date": null,
+      "verification": {
+        "status": "Pending verification",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 fare verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     },
     {
       "fare_id": "FARE-DEMO-01",
@@ -433,7 +1970,23 @@
       "fare_type": "[Sample Demo] Point-to-point passenger van fare",
       "effective_date": "Sample Only",
       "verification_status": "Pending verification",
-      "is_sample_demo": true
+      "is_sample_demo": true,
+      "amount": null,
+      "currency": null,
+      "fare_matrix": null,
+      "passenger_categories": [],
+      "discount_conditions": [],
+      "source_id": null,
+      "verification_date": null,
+      "verification": {
+        "status": "Pending verification",
+        "evidence": {
+          "source_id": null,
+          "notes": "Migrated from v1 fare verification_status.",
+          "verified_by": null,
+          "verified_on": null
+        }
+      }
     }
   ],
   "terminals": [
@@ -445,7 +1998,15 @@
       "transportation_type_id": "TYPE-BUS",
       "contact_information": "Inquire at Municipal Public Market / Provincial Tourism Desk",
       "verification_status": "Verified",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "latitude": null,
+      "longitude": null,
+      "barangay": null,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "terminal_id": "TRM-SJB-JEEP",
@@ -455,7 +2016,15 @@
       "transportation_type_id": "TYPE-JEEPNEY",
       "contact_information": "Information unavailable",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LTFRB-R6"
+      "source_id": "SRC-LTFRB-R6",
+      "latitude": null,
+      "longitude": null,
+      "barangay": null,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "terminal_id": "TRM-CUL-PORT",
@@ -465,7 +2034,15 @@
       "transportation_type_id": "TYPE-FERRY",
       "contact_information": "Culasi Municipal Tourism Office (in-person registration)",
       "verification_status": "Verified",
-      "source_id": "SRC-CULASI-TOURISM"
+      "source_id": "SRC-CULASI-TOURISM",
+      "latitude": null,
+      "longitude": null,
+      "barangay": null,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "terminal_id": "TRM-CUL-LIPATA",
@@ -475,7 +2052,15 @@
       "transportation_type_id": "TYPE-FERRY",
       "contact_information": "Confirm sailing clearance with local port & Coast Guard desk",
       "verification_status": "Verified",
-      "source_id": "SRC-CALUYA-PORT"
+      "source_id": "SRC-CALUYA-PORT",
+      "latitude": null,
+      "longitude": null,
+      "barangay": null,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "terminal_id": "TRM-SIB-MKT",
@@ -485,7 +2070,15 @@
       "transportation_type_id": "TYPE-JEEPNEY",
       "contact_information": "Information unavailable",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "latitude": null,
+      "longitude": null,
+      "barangay": null,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "terminal_id": "TRM-PAN-HUB",
@@ -495,7 +2088,15 @@
       "transportation_type_id": "TYPE-BUS",
       "contact_information": "Pandan Municipal Tourism Office",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "latitude": null,
+      "longitude": null,
+      "barangay": null,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "terminal_id": "TRM-TIB-STOP",
@@ -505,7 +2106,15 @@
       "transportation_type_id": "TYPE-TRICYCLE",
       "contact_information": "Tibiao Municipal Tourism Desk",
       "verification_status": "Pending verification",
-      "source_id": "SRC-LGU-ANTIQUE"
+      "source_id": "SRC-LGU-ANTIQUE",
+      "latitude": null,
+      "longitude": null,
+      "barangay": null,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     },
     {
       "terminal_id": "TRM-DEMO-01",
@@ -516,7 +2125,15 @@
       "contact_information": "Sample demonstration entry only",
       "verification_status": "Pending verification",
       "source_id": "SRC-DEMO-ONLY",
-      "is_sample_demo": true
+      "is_sample_demo": true,
+      "latitude": null,
+      "longitude": null,
+      "barangay": null,
+      "contact": {
+        "phone": null,
+        "email": null,
+        "office_hours": null
+      }
     }
   ]
 }

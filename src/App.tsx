@@ -7,11 +7,19 @@ import { RoutesPage } from './pages/RoutesPage';
 import { MunicipalitiesPage } from './pages/MunicipalitiesPage';
 import { AboutPage } from './pages/AboutPage';
 import type { LanguageCode } from './types/database';
+import { routeDetailFromSearch, routeQueryFromSearch } from './services/routeUrlState';
 
 const LANG_STORAGE_KEY = 'antique_transit_language_v1';
 
 export default function App() {
-  const [activePage, setActivePage] = useState<ActivePage>('home');
+  const [activePage, setActivePage] = useState<ActivePage>(() =>
+    Boolean(
+      routeQueryFromSearch(window.location.search) ||
+        routeDetailFromSearch(window.location.search)
+    )
+      ? 'routes'
+      : 'home'
+  );
   const [selectedMunicipalityId, setSelectedMunicipalityId] = useState<
     string | null
   >(null);

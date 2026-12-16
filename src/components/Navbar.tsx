@@ -33,12 +33,12 @@ export function Navbar({ activePage, onNavigate, onOpenChatbot }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single clean text element wordmark */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-8 sm:px-6 lg:px-8">
+        {/* Zone 1: Single clean text element wordmark, truncated on narrow phones */}
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="cursor-pointer whitespace-nowrap shrink-0 text-left font-display text-lg font-bold tracking-tight text-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          className="min-w-0 cursor-pointer truncate text-left font-display text-base font-bold tracking-tight text-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:text-lg"
         >
           Antique Transportation Guide
         </button>
@@ -68,14 +68,15 @@ export function Navbar({ activePage, onNavigate, onOpenChatbot }: NavbarProps) {
         </nav>
 
         {/* Zone 3: 1 primary CTA button + mobile menu trigger */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onOpenChatbot}
-            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-sky-800 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            aria-label="Ask Chatbot"
+            className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-sky-800 px-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:h-auto sm:px-4 sm:py-2"
           >
             <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Ask Chatbot</span>
+            <span className="hidden sm:inline">Ask Chatbot</span>
           </button>
 
           <button
@@ -83,7 +84,7 @@ export function Navbar({ activePage, onNavigate, onOpenChatbot }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 md:hidden"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 md:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />

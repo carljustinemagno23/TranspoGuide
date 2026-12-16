@@ -1,17 +1,17 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
 import { runAllVerificationTests } from './runSuite';
 
-const results = runAllVerificationTests();
-let failures = 0;
+/**
+ * Legacy behavioural suite, executed through the Node test runner instead of
+ * the browser. These checks cover chatbot honesty, scope guarding and search.
+ */
+describe('legacy chatbot and database behaviour', () => {
+  const results = runAllVerificationTests();
 
-for (const r of results) {
-  const badge = r.passed ? 'PASS' : 'FAIL';
-  console.log(`[${badge}] ${r.id} - ${r.name}: ${r.details}`);
-  if (!r.passed) failures += 1;
-}
-
-if (failures > 0) {
-  console.error(`\n${failures} test(s) failed.`);
-  process.exit(1);
-} else {
-  console.log(`\nAll ${results.length} automated verification tests passed.`);
-}
+  for (const result of results) {
+    test(`${result.id} — ${result.name}`, () => {
+      assert.equal(result.passed, true, result.details);
+    });
+  }
+});

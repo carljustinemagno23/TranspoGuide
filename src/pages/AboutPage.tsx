@@ -1,30 +1,7 @@
-import { useState } from 'react';
-import {
-  CheckCircle2,
-  Database,
-  Globe,
-  Play,
-  ShieldAlert,
-  XCircle,
-} from 'lucide-react';
-import { dataSources } from '../services/databaseService';
-import {
-  runAllVerificationTests,
-  type TestCaseResult,
-} from '../tests/runSuite';
+import { Database, Globe, ShieldAlert } from 'lucide-react';
+import { dataSources, dataStatistics, datasetVersion } from '../services/databaseService';
 
 export function AboutPage() {
-  const [testResults, setTestResults] = useState<TestCaseResult[] | null>(null);
-
-  const handleRunTests = () => {
-    const results = runAllVerificationTests();
-    setTestResults(results);
-  };
-
-  const passedCount = testResults
-    ? testResults.filter((r) => r.passed).length
-    : 0;
-
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
       <div className="border-b border-slate-200 pb-6">
@@ -219,63 +196,78 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Interactive Automated Verification Suite */}
+      {/* Verification model & known gaps */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <h2 className="font-display text-xl font-bold text-sky-950">
-              Automated Rule-Based Chatbot & Database Verification Tests
-            </h2>
-            <p className="mt-1 text-xs text-slate-600">
-              Execute deterministic tests verifying the 18-municipality scope,
-              database queries, English/Filipino/Kinaray-a matching, unknown
-              fallback, and search.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleRunTests}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-sky-800 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-900"
-          >
-            <Play className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Run Verification Suite</span>
-          </button>
+        <div className="border-b border-slate-100 pb-4">
+          <h2 className="font-display text-xl font-bold text-sky-950">
+            How verification works
+          </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            Dataset schema v{datasetVersion.schema_version} · validated at load ·
+            migration {datasetVersion.migration}
+          </p>
         </div>
 
-        {testResults && (
-          <div className="mt-5 space-y-3">
-            <p className="text-sm font-semibold text-emerald-700 font-mono tabular-nums">
-              {passedCount} / {testResults.length} verification checks passed
-            </p>
-            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-              {testResults.map((res) => (
-                <div
-                  key={res.id}
-                  className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
-                >
-                  {res.passed ? (
-                    <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <XCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <div>
-                    <p className="font-semibold text-slate-900">
-                      <span className="font-mono text-slate-500">{res.id}</span>{' '}
-                      · {res.name}
-                    </p>
-                    <p className="mt-0.5 text-slate-600">{res.details}</p>
-                  </div>
-                </div>
-              ))}
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[
+            {
+              title: 'Corridor existence',
+              body: 'Whether a transportation connection between the two places is established by documented evidence.',
+              value: dataStatistics.verifiedCorridors,
+            },
+            {
+              title: 'Operational details',
+              body: 'Whether mode, operator, boarding point, drop-off, direction, stops and schedule have been field-verified.',
+              value: dataStatistics.verifiedOperational,
+            },
+            {
+              title: 'Tariff',
+              body: 'Whether the fare has been checked against an authoritative LTFRB or LGU tariff.',
+              value: dataStatistics.verifiedTariffs,
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+            >
+              <p className="text-xs font-semibold text-teal-700">
+                {item.title}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                {item.body}
+              </p>
+              <p className="mt-2 font-display text-lg font-bold text-sky-950 tabular-nums">
+                {item.value}{' '}
+                <span className="text-xs font-medium text-slate-500">
+                  verified route(s)
+                </span>
+              </p>
             </div>
-          </div>
-        )}
+          ))}
+        </div>
+
+        <p className="mt-4 text-xs leading-relaxed text-slate-600">
+          A single “Verified” badge is intentionally never shown for a route: a
+          confirmed corridor can still have unverified fares, schedules and
+          boarding details.
+        </p>
+
+        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <p className="text-xs font-semibold text-amber-900">
+            Known missing information
+          </p>
+          <ul className="mt-2 space-y-1 text-xs text-amber-900/90">
+            {dataStatistics.knownGaps.map((gap) => (
+              <li key={gap}>• {gap}</li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-amber-900/80">
+            {dataStatistics.routesMissingCoordinates} of{' '}
+            {dataStatistics.productionRoutes} routes have no coordinates ·{' '}
+            {dataStatistics.terminalsMissingCoordinates} of{' '}
+            {dataStatistics.terminals} terminals have no coordinates.
+          </p>
+        </div>
       </section>
     </div>
   );
