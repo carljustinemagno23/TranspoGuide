@@ -150,9 +150,21 @@ test('Phase 8.2: sqlArray preserves double quotes', () => {
 });
 
 test('Phase 8.2: sqlArray preserves backslashes', () => {
-  assert.equal(sqlArray(['a\b']), "ARRAY['a\b']::text[]");
+  const B = String.fromCharCode(92);
+  const Q = String.fromCharCode(34);
+  // single literal backslash
+  const single = 'a' + B + 'b';
+  assert.equal(sqlArray([single]), 'ARRAY[' + "'" + single + "'" + ']::text[]');
+  // multiple consecutive backslashes
+  const multi = 'a' + B + B + 'b';
+  assert.equal(sqlArray([multi]), 'ARRAY[' + "'" + multi + "'" + ']::text[]');
+  // backslashes combined with apostrophes
+  const apo = 'it' + B + "'" + 's' + B + 'path';
+  assert.equal(sqlArray([apo]), 'ARRAY[' + "'" + 'it' + B + "''" + 's' + B + 'path' + "'" + ']::text[]');
+  // backslashes combined with double quotes
+  const dq = 'say ' + B + Q + 'hi' + B + Q + B + 'path';
+  assert.equal(sqlArray([dq]), 'ARRAY[' + "'" + 'say ' + B + Q + 'hi' + B + Q + B + 'path' + "'" + ']::text[]');
 });
-
 test('Phase 8.2: sqlArray preserves commas and empty strings', () => {
   assert.equal(sqlArray(['a,b', '']), "ARRAY['a,b', '']::text[]");
 });
