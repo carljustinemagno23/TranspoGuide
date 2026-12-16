@@ -308,10 +308,11 @@ export function sqlText(v: any): string {
   return `'${String(v).replace(/'/g, "''")}'`;
 }
 export function sqlArray(arr: any[]): string {
-  if (!arr || arr.length === 0) return "'{}'";
-  const items = arr.map((v) => `"${String(v).replace(/"/g, '\\"')}"`).join(',');
-  return `'{${items}}'`;
+  if (!arr || arr.length === 0) return 'ARRAY[]::text[]';
+  const items = arr.map((v) => sqlText(v)).join(', ');
+  return `ARRAY[${items}]::text[]`;
 }
+
 export function sqlJson(v: any): string {
   if (v === null || v === undefined) return 'null';
   return `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb`;

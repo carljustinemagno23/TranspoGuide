@@ -94,7 +94,7 @@ test('Phase 8.2: SQL escaping handles quotes', () => {
   assert.equal(sqlText("it's"), "'it''s'");
   assert.equal(sqlText(null), 'null');
   assert.equal(sqlJson({ a: "b'c" }), "'{\"a\":\"b''c\"}'::jsonb");
-  assert.equal(sqlArray(['a', 'b']), "'{\"a\",\"b\"}'");
+  assert.equal(sqlArray(['a', 'b']), "ARRAY['a', 'b']::text[]");
 });
 
 test('Phase 8.2: missing credentials returns null', () => {
@@ -130,4 +130,49 @@ test('Phase 8.2: SQL generation does not connect', () => {
   const rows = toRows(loadSourceData());
   const sql = generateSeedSql(rows);
   assert.ok(sql.startsWith('-- TranspoGuide seed data'));
+});
+
+test('Phase 8.2: schema trigger creation is repeatable', async () => {
+  const { readFileSync } = await import('node:fs');
+  const schema = readFileSync('supabase/migrations/0001_initial_schema.sql', 'utf8');
+  const bare = schema.match(/^create trigger /gim) || [];
+  assert.equal(bare.length, 0, 'bare create trigger found');
+  const orReplace = schema.match(/^create or replace trigger /gim) || [];
+  assert.equal(orReplace.length, 10, 'expected 10 repeatable triggers');
+});
+
+test('Phase 8.2: sqlArray escapes apostrophes', () => {
+  assert.equal(sqlArray(["it's"]), "ARRAY['it''s']::text[]");
+});
+
+test('Phase 8.2: sqlArray preserves double quotes', () => {
+  assert.equal(sqlArray(['say "hi"']), "ARRAY['say \"hi\"']::text[]");
+});
+
+test('Phase 8.2: sqlArray preserves backslashes', () => {
+  assert.equal(sqlArray(['a\b']), "ARRAY['a\b']::text[]");
+});
+
+test('Phase 8.2: sqlArray preserves commas and empty strings', () => {
+  assert.equal(sqlArray(['a,b', '']), "ARRAY['a,b', '']::text[]");
+});
+
+test('Phase 8.2: sqlArray preserves unicode and Filipino/Kinaray-a', () => {
+  assert.equal(sqlArray(['Mabuhay', 'Kumusta', 'Maayong']), "ARRAY['Mabuhay', 'Kumusta', 'Maayong']::text[]");
+  const out = sqlArray(['Ñandú', 'café']);
+  assert.ok(out.includes('Ñandú'));
+  assert.ok(out.includes('café'));
+});
+
+test('Phase 8.2: sqlArray preserves exact values', () => {
+  const values = ["it's", 'a"b', 'x\y', 'a,b', '', 'unicode: áéíóú', 'empty?'];
+  const out = sqlArray(values);
+  // each element round-trips through sqlText
+  for (const v of values) {
+    assert.ok(out.includes(sqlText(v)), 'missing ' + v);
+  }
+});
+
+test('Phase 8.2: sqlArray empty array', () => {
+  assert.equal(sqlArray([]), 'ARRAY[]::text[]');
 });

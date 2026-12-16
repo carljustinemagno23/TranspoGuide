@@ -23,7 +23,7 @@ create table if not exists data_sources (
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now()
 );
-create trigger data_sources_set_updated_at
+create or replace trigger data_sources_set_updated_at
   before update on data_sources
   for each row execute function set_updated_at();
 
@@ -53,7 +53,7 @@ create table if not exists municipalities (
 );
 create index if not exists idx_municipalities_source on municipalities(source_id);
 create index if not exists idx_municipalities_zone on municipalities(district_zone);
-create trigger municipalities_set_updated_at
+create or replace trigger municipalities_set_updated_at
   before update on municipalities
   for each row execute function set_updated_at();
 
@@ -72,7 +72,7 @@ create table if not exists transportation_types (
   created_at             timestamptz not null default now(),
   updated_at             timestamptz not null default now()
 );
-create trigger transportation_types_set_updated_at
+create or replace trigger transportation_types_set_updated_at
   before update on transportation_types
   for each row execute function set_updated_at();
 
@@ -91,7 +91,7 @@ create table if not exists operators (
   updated_at             timestamptz not null default now()
 );
 create index if not exists idx_operators_type on operators(transportation_type_id);
-create trigger operators_set_updated_at
+create or replace trigger operators_set_updated_at
   before update on operators
   for each row execute function set_updated_at();
 
@@ -148,7 +148,7 @@ create index if not exists idx_routes_type on routes(transportation_type_id);
 create index if not exists idx_routes_operator on routes(operator_id);
 create index if not exists idx_routes_source on routes(source_id);
 create index if not exists idx_routes_demo on routes(is_sample_demo);
-create trigger routes_set_updated_at
+create or replace trigger routes_set_updated_at
   before update on routes
   for each row execute function set_updated_at();
 
@@ -171,7 +171,7 @@ create table if not exists route_stops (
 );
 create index if not exists idx_route_stops_route on route_stops(route_id);
 create index if not exists idx_route_stops_municipality on route_stops(municipality_id);
-create trigger route_stops_set_updated_at
+create or replace trigger route_stops_set_updated_at
   before update on route_stops
   for each row execute function set_updated_at();
 
@@ -201,7 +201,7 @@ create table if not exists schedules (
 );
 create index if not exists idx_schedules_route on schedules(route_id);
 create index if not exists idx_schedules_operator on schedules(operator_id);
-create trigger schedules_set_updated_at
+create or replace trigger schedules_set_updated_at
   before update on schedules
   for each row execute function set_updated_at();
 
@@ -232,7 +232,7 @@ create table if not exists fares (
 );
 create index if not exists idx_fares_route on fares(route_id);
 create index if not exists idx_fares_operator on fares(operator_id);
-create trigger fares_set_updated_at
+create or replace trigger fares_set_updated_at
   before update on fares
   for each row execute function set_updated_at();
 
@@ -259,7 +259,7 @@ create table if not exists terminals (
 create index if not exists idx_terminals_municipality on terminals(municipality_id);
 create index if not exists idx_terminals_type on terminals(transportation_type_id);
 create index if not exists idx_terminals_source on terminals(source_id);
-create trigger terminals_set_updated_at
+create or replace trigger terminals_set_updated_at
   before update on terminals
   for each row execute function set_updated_at();
 
@@ -288,7 +288,7 @@ create index if not exists idx_faqs_municipality on faqs(municipality_id);
 create index if not exists idx_faqs_route on faqs(related_route_id);
 create index if not exists idx_faqs_terminal on faqs(related_terminal_id);
 create index if not exists idx_faqs_source on faqs(source_id);
-create trigger faqs_set_updated_at
+create or replace trigger faqs_set_updated_at
   before update on faqs
   for each row execute function set_updated_at();
 
