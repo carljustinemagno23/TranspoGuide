@@ -299,5 +299,6 @@ create table if not exists dataset_versions (
   migrated_at    text not null,
   migration      text not null,
   notes          text not null,
-  created_at     timestamptz not null default now()
+  created_at     timestamptz not null default now(),
+  unique (schema_version, migration)
 );

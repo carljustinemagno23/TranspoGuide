@@ -45,8 +45,9 @@ made.
 ## Migrations (Phase 8.2)
 
 - Schema: `supabase/migrations/0001_initial_schema.sql`
-- Seed data: run `npx tsx scripts/migrate-to-supabase.ts` (requires
-  `SUPABASE_SERVICE_ROLE_KEY`). Use `--dry-run` first.
+- Seed data: run `npx tsx scripts/migrate-to-supabase.ts` (dry-run by default).
+  Add `--apply` to write (prints target URL and requires `APPLY`).
+  Requires `SUPABASE_SERVICE_ROLE_KEY`. Use `--sql-out` to generate SQL only.
 - A reviewable seed file can be generated with `--sql-out supabase/seed/seed_data.sql`.
 
 See `docs/database/SCHEMA_DESIGN.md` and `docs/database/ROLLBACK.md`.

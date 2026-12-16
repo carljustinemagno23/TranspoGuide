@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadSourceData, toRows, generateSeedSql } from '../../scripts/migrate-to-supabase.ts';
+import { loadSourceData, toRows, generateSeedSql, sqlText, sqlArray, sqlJson, validateSourceData, getCredentials, isApplyMode, parseArgs } from '../../scripts/migrate-to-supabase.ts';
 
 test('Phase 8.2: transform preserves record counts', () => {
   const rows = toRows(loadSourceData());
@@ -66,4 +66,68 @@ test('Phase 8.2: no service-role key in frontend client', async () => {
   const src = readFileSync('src/services/supabaseClient.ts', 'utf8');
   assert.ok(!src.includes('SERVICE_ROLE'));
   assert.ok(!src.includes('service_role'));
+});
+
+
+test('Phase 8.2: repeated migration SQL is idempotent', () => {
+  const rows = toRows(loadSourceData());
+  const a = generateSeedSql(rows);
+  const b = generateSeedSql(rows);
+  assert.equal(a, b);
+  assert.ok(a.includes('on conflict (route_id, sequence)'));
+  assert.ok(a.includes('on conflict (schema_version, migration)'));
+});
+
+test('Phase 8.2: route-stop conflict handling present', () => {
+  const rows = toRows(loadSourceData());
+  const sql = generateSeedSql(rows);
+  assert.ok(sql.includes('on conflict (route_id, sequence) do update'));
+});
+
+test('Phase 8.2: dataset-version uniqueness in schema', async () => {
+  const { readFileSync } = await import('node:fs');
+  const schema = readFileSync('supabase/migrations/0001_initial_schema.sql', 'utf8');
+  assert.ok(schema.includes('unique (schema_version, migration)'));
+});
+
+test('Phase 8.2: SQL escaping handles quotes', () => {
+  assert.equal(sqlText("it's"), "'it''s'");
+  assert.equal(sqlText(null), 'null');
+  assert.equal(sqlJson({ a: "b'c" }), "'{\"a\":\"b''c\"}'::jsonb");
+  assert.equal(sqlArray(['a', 'b']), "'{\"a\",\"b\"}'");
+});
+
+test('Phase 8.2: missing credentials returns null', () => {
+  const prevUrl = process.env.SUPABASE_URL;
+  const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const prevVite = process.env.VITE_SUPABASE_URL;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.VITE_SUPABASE_URL;
+  assert.equal(getCredentials(), null);
+  if (prevUrl) process.env.SUPABASE_URL = prevUrl;
+  if (prevKey) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+  if (prevVite) process.env.VITE_SUPABASE_URL = prevVite;
+});
+
+test('Phase 8.2: no write without --apply', () => {
+  const args = parseArgs([]);
+  assert.equal(isApplyMode(args), false);
+  const args2 = parseArgs(['--apply']);
+  assert.equal(isApplyMode(args2), true);
+  const args3 = parseArgs(['--apply', '--dry-run']);
+  assert.equal(isApplyMode(args3), false);
+});
+
+test('Phase 8.2: source data validation passes', () => {
+  const bundle = loadSourceData();
+  const report = validateSourceData(bundle);
+  assert.equal(report.ok, true);
+});
+
+test('Phase 8.2: SQL generation does not connect', () => {
+  // generateSeedSql is pure; calling it must not require env
+  const rows = toRows(loadSourceData());
+  const sql = generateSeedSql(rows);
+  assert.ok(sql.startsWith('-- TranspoGuide seed data'));
 });

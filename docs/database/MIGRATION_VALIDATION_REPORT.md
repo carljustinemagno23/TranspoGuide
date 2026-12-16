@@ -46,3 +46,15 @@ preservation, verification-state preservation, and SQL seed well-formedness.
 - No live database was modified in Phase 8.2.
 - Authentication, RLS, realtime, reporting, and UI are deferred to later phases.
 - The Ireland Supabase project is untouched.
+
+## Safety (revision)
+
+- Dry-run is the default. Use `--apply` to write.
+- `--apply` prints the target project URL and requires typing `APPLY`.
+- `--sql-out` never connects to Supabase.
+- Source data is validated before any write.
+- Foreign-key relationships are validated by `validate:data`.
+- Failures are reported per table and stop the migration.
+- Route stops are upserted by `(route_id, sequence)`; no blanket deletion.
+- Dataset versions use a unique `(schema_version, migration)` constraint.
+- Credentials are never logged.

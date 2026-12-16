@@ -11,14 +11,18 @@
  *   npx tsx scripts/migrate-to-supabase.ts --sql-out supabase/seed/seed_data.sql
  *
  * Flags:
- *   --dry-run     Print counts and a sample; do not write to Supabase.
- *   --sql-out     Write a reviewable SQL seed file instead of applying.
+ *   --dry-run     Print counts and a sample; do not write to Supabase (default).
+ *   --apply       Write to Supabase (requires confirmation).
+ *   --yes         Skip the interactive confirmation (use with --apply).
+ *   --sql-out     Write a reviewable SQL seed file; never connects to Supabase.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { validateDatasets } from '../src/services/validationService.ts';
+import * as readline from 'node:readline';
 
 const root = path.resolve(fileURLToPath(import.meta.url), '../..');
 const dataDir = path.join(root, 'src/data');
@@ -53,6 +57,27 @@ export function loadSourceData() {
     transportRecords: readJson('transportRecords.json'),
     transportationTypes: readJson('transportationTypes.json'),
   };
+}
+
+export function validateSourceData(bundle: any) {
+  const report = validateDatasets(bundle);
+  if (!report.ok) {
+    const nl = String.fromCharCode(10);
+    const msgs = report.issues.map((i) => i.path + ': ' + i.message).join(nl);
+    throw new Error('Source data validation failed:' + nl + msgs);
+  }
+  return report;
+}
+
+export function getCredentials() {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return null;
+  return { url, serviceKey };
+}
+
+export function isApplyMode(args: any) {
+  return Boolean(args.apply) && !args.dryRun;
 }
 
 export function toRows(bundle: ReturnType<typeof loadSourceData>): DbRows {
@@ -278,16 +303,16 @@ export function toRows(bundle: ReturnType<typeof loadSourceData>): DbRows {
 }
 
 // SQL helpers for --sql-out
-function sqlText(v: any): string {
+export function sqlText(v: any): string {
   if (v === null || v === undefined) return 'null';
   return `'${String(v).replace(/'/g, "''")}'`;
 }
-function sqlArray(arr: any[]): string {
+export function sqlArray(arr: any[]): string {
   if (!arr || arr.length === 0) return "'{}'";
   const items = arr.map((v) => `"${String(v).replace(/"/g, '\\"')}"`).join(',');
   return `'{${items}}'`;
 }
-function sqlJson(v: any): string {
+export function sqlJson(v: any): string {
   if (v === null || v === undefined) return 'null';
   return `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb`;
 }
@@ -325,7 +350,7 @@ export function generateSeedSql(rows: DbRows): string {
   lines.push('');
 
   for (const r of rows.route_stops) {
-    lines.push(`insert into route_stops (route_id, sequence, name, municipality_id, barangay, latitude, longitude, kind) values (${sqlText(r.route_id)}, ${r.sequence}, ${sqlText(r.name)}, ${sqlText(r.municipality_id)}, ${sqlText(r.barangay)}, ${r.latitude === null ? 'null' : r.latitude}, ${r.longitude === null ? 'null' : r.longitude}, ${sqlText(r.kind)});`);
+    lines.push(`insert into route_stops (route_id, sequence, name, municipality_id, barangay, latitude, longitude, kind) values (${sqlText(r.route_id)}, ${r.sequence}, ${sqlText(r.name)}, ${sqlText(r.municipality_id)}, ${sqlText(r.barangay)}, ${r.latitude === null ? 'null' : r.latitude}, ${r.longitude === null ? 'null' : r.longitude}, ${sqlText(r.kind)}) on conflict (route_id, sequence) do update set name=excluded.name, municipality_id=excluded.municipality_id, barangay=excluded.barangay, latitude=excluded.latitude, longitude=excluded.longitude, kind=excluded.kind;`);
   }
   lines.push('');
 
@@ -350,26 +375,30 @@ export function generateSeedSql(rows: DbRows): string {
   lines.push('');
 
   for (const r of rows.dataset_versions) {
-    lines.push(`insert into dataset_versions (schema_version, migrated_at, migration, notes) values (${r.schema_version}, ${sqlText(r.migrated_at)}, ${sqlText(r.migration)}, ${sqlText(r.notes)});`);
+    lines.push(`insert into dataset_versions (schema_version, migrated_at, migration, notes) values (${r.schema_version}, ${sqlText(r.migrated_at)}, ${sqlText(r.migration)}, ${sqlText(r.notes)}) on conflict (schema_version, migration) do update set migrated_at=excluded.migrated_at, notes=excluded.notes;`);
   }
   lines.push('');
   lines.push('commit;');
   return lines.join('\n');
 }
 
-function parseArgs(argv: string[]) {
+export function parseArgs(argv: string[]) {
   const args: Record<string, string | boolean> = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--dry-run') args.dryRun = true;
+    else if (a === '--apply') args.apply = true;
+    else if (a === '--yes') args.yes = true;
     else if (a === '--sql-out') { args.sqlOut = argv[++i]; }
   }
+  if (!args.apply && !args.sqlOut) args.dryRun = true;
   return args;
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const bundle = loadSourceData();
+  validateSourceData(bundle);
   const rows = toRows(bundle);
 
   const counts = {
@@ -392,23 +421,35 @@ async function main() {
     const outPath = path.resolve(root, String(args.sqlOut));
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, sql + '\n', 'utf8');
-    console.log(`Wrote SQL seed file: ${outPath}`);
+    console.log('Wrote SQL seed file: ' + outPath);
     return;
   }
 
-  if (args.dryRun) {
-    console.log('Dry run: no changes made.');
+  if (!isApplyMode(args)) {
+    console.log('Dry run: no changes made. Pass --apply to write to Supabase.');
     console.log('Sample route row:', JSON.stringify(rows.routes[0], null, 2).slice(0, 400));
     return;
   }
 
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
+  const creds = getCredentials();
+  if (!creds) {
     console.error('Missing SUPABASE_URL/VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY.');
     process.exit(1);
   }
-  const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
+  console.log('Target Supabase project URL: ' + creds.url);
+  if (!args.yes) {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await new Promise((resolve) => {
+      rl.question('Type APPLY to confirm writing to the target project: ', resolve);
+    });
+    rl.close();
+    if (answer !== 'APPLY') {
+      console.log('Confirmation not received. No changes made.');
+      return;
+    }
+  }
+
+  const supabase = createClient(creds.url, creds.serviceKey, { auth: { persistSession: false } });
 
   const upsert = async (table: string, data: any[], onConflict: string) => {
     if (data.length === 0) return;
@@ -416,25 +457,30 @@ async function main() {
     for (let i = 0; i < data.length; i += chunkSize) {
       const chunk = data.slice(i, i + chunkSize);
       const { error } = await supabase.from(table).upsert(chunk, { onConflict });
-      if (error) throw new Error(`${table}: ${error.message}`);
+      if (error) throw new Error(table + ': ' + error.message);
     }
-    console.log(`Upserted ${data.length} into ${table}`);
+    console.log('Upserted ' + data.length + ' into ' + table);
   };
 
-  await upsert('data_sources', rows.data_sources, 'source_id');
-  await upsert('municipalities', rows.municipalities, 'municipality_id');
-  await upsert('transportation_types', rows.transportation_types, 'transportation_type_id');
-  await upsert('operators', rows.operators, 'operator_id');
-  await upsert('routes', rows.routes, 'route_id');
-  await supabase.from('route_stops').delete().neq('id', 0);
-  await upsert('route_stops', rows.route_stops, 'route_id,sequence');
-  await upsert('schedules', rows.schedules, 'schedule_id');
-  await upsert('fares', rows.fares, 'fare_id');
-  await upsert('terminals', rows.terminals, 'terminal_id');
-  await upsert('faqs', rows.faqs, 'faq_id');
-  await upsert('dataset_versions', rows.dataset_versions, 'id');
+  try {
+    await upsert('data_sources', rows.data_sources, 'source_id');
+    await upsert('municipalities', rows.municipalities, 'municipality_id');
+    await upsert('transportation_types', rows.transportation_types, 'transportation_type_id');
+    await upsert('operators', rows.operators, 'operator_id');
+    await upsert('routes', rows.routes, 'route_id');
+    // Safe scoped sync: upsert present stops only; never delete unrelated stops.
+    await upsert('route_stops', rows.route_stops, 'route_id,sequence');
+    await upsert('schedules', rows.schedules, 'schedule_id');
+    await upsert('fares', rows.fares, 'fare_id');
+    await upsert('terminals', rows.terminals, 'terminal_id');
+    await upsert('faqs', rows.faqs, 'faq_id');
+    await upsert('dataset_versions', rows.dataset_versions, 'schema_version,migration');
 
-  console.log('Migration complete.');
+    console.log('Migration complete.');
+  } catch (err) {
+    console.error("Migration failed:", (err as any)&& (err as any).message ? (err as any).message : err);
+    process.exit(1);
+  }
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

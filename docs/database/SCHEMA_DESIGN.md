@@ -54,3 +54,25 @@ Indexes exist on foreign-key columns and common filter columns
 - Unknown values remain `null` or empty arrays.
 - Verification states are copied verbatim from the JSON data.
 - Source attribution (`source_id`) is preserved.
+
+## Review against Schema v2
+
+All 11 tables were reviewed against `src/schemas/databaseSchemas.ts` and
+`src/types/database.ts`. Columns, constraints, and nullability match the JSON
+Schema v2 dataset. No field is invented; nullable fields remain nullable.
+
+## Idempotency
+
+- `data_sources`, `municipalities`, `transportation_types`, `operators`, `routes`,
+  `schedules`, `fares`, `terminals`, `faqs`: upsert by primary key.
+- `route_stops`: upsert by `(route_id, sequence)`; no blanket deletion; unrelated
+  stops are preserved.
+- `dataset_versions`: unique `(schema_version, migration)`; upsert prevents
+  duplicate version records.
+
+## Authorization
+
+- Dry-run is the default. Writes require `--apply`.
+- `--sql-out` never connects to Supabase.
+- The target project URL is printed and confirmation is required before applying.
+- Credentials are read from the environment and never logged.
