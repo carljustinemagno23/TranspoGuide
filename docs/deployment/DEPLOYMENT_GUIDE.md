@@ -44,3 +44,17 @@ Build output goes to `dist/`.
 4. Confirm missing information is labelled, not estimated.
 5. Open `https://<your-site>/api/health` and confirm `status` is `ok` and `errors` is `0`.
 6. Open `https://<your-site>/api/routes?origin=MUN-12&destination=MUN-06` and confirm routes return.
+
+## Supabase (Phase 8.1)
+
+Set these environment variables in the Netlify site settings (and locally in `.env`):
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+For server-side Netlify Functions (later phases):
+
+- `SUPABASE_SERVICE_ROLE_KEY` — server-side only, never in `VITE_*`.
+
+See `docs/supabase/SETUP.md`. When the `VITE_*` variables are missing the app
+keeps using its bundled, read-only dataset and makes no Supabase requests.
